@@ -22,6 +22,10 @@ Siden det er knapt med tid så blir det fokus på å få et fungerende system so
 
 ## Tidsplan
 
+**Oppstart:** 6/3/2026
+
+Fordi vi kom igang litt sent og er litt usikre på kravspesifikasjoner og hvordan vi skal sette opp dem så har vi ikke en ferdigsatt tidsplan ennå, og ser an den enn så lenge og prøver å få begynt på den fasen så fort som mulig.
+
 ## Arbeidsoppgaver
 
 **Prosjektleder + dokumentasjonsanvarlig:** Benjamin  
