@@ -32,7 +32,7 @@ Sette opp kobling for begge å jobbe med.
 
 ## Linker for dette temaet:
 
-[Mapping](https://github.com/MarcusBrustad/Prosjektoppgave-gokstad-akademiet-filesearch.git) -Mapping av og forstå feltene 
+[Mapping](https://www.elastic.co/docs/manage-data/data-store/mapping) -Mapping av og forstå feltene 
 [Full text queries](https://www.elastic.co/docs/reference/query-languages/query-dsl/full-text-queries) - queries med multi_match, match og query_strings
 [Indexing](https://www.elastic.co/docs/manage-data/data-store/index-basics) - Indexing og hvordan strukturere
 
