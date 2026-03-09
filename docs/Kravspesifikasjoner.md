@@ -3,7 +3,7 @@
 **Prosjekt:**  Filsøk med Elastic search - Prosjekt oppgave
 **Versjon:**  Prerelease 1.1
 **Dato:**  09.03.2026
-**Forfattere:**  Benjamin Myhre Søiland og Marcus Hidle Brustad 
+**Forfattere:**  *Benjamin Myhre Søiland* og *Marcus Hidle Brustad*
 
 ---
 
@@ -13,13 +13,12 @@
 <!-- Hva er hensikten med systemet? -->
 
 Systemet skal gjøre det enkelt for brukere å enkelt kunne finne informasjon på tvers av flere dokumenter.
-Det skal kun bruke selvvalgte filer / indexeringen til å besvare queries. 
+Det skal kun bruke selvvalgte filer / indexeringen til å besvare queries.
 
 ### 1.2 Avgrensninger
 <!-- Hva er IKKE en del av systemet? -->
 
 Systemet skal ikke være en AI agent. Den skal ikke bruke internett for å finne informasjon basert på spørringer.
-
 
 ### 1.3 Definisjoner og forkortelser
 
@@ -31,8 +30,6 @@ Systemet skal ikke være en AI agent. Den skal ikke bruke internett for å finne
 | S3     | Bucket (filplassering i aws) |
 | UI     | User Interface               |
 
-
-
 ---
 
 ## 2. Overordnede mål
@@ -40,45 +37,45 @@ Systemet skal ikke være en AI agent. Den skal ikke bruke internett for å finne
 ### 2.1 Forretningsmål
 <!-- Hvorfor bygger vi dette? Én til tre setninger. -->
 
-Vi bygger dette for å skape et produkt som gir brukere en mulighet til å samle data de har på en ryddig måte, som også gir de muligheten til å enkelt søke gjennom informasjonen deres og finne ønsket info raskt, enkelt og effektivt. 
+Vi bygger dette for å skape et produkt som gir brukere en mulighet til å samle data de har på en ryddig måte, som også gir de muligheten til å enkelt søke gjennom informasjonen deres og finne ønsket info raskt, enkelt og effektivt.
 
 ### 2.2 Suksesskriterier
 <!-- Når vet vi at systemet er vellykket? -->
 
 Sukksess er når systemet indexerer på en god måte, og gir resultater som treffer riktig basert på søk og på en raskt måte.  
 
-Indexeringen skal være riktig satt opp, og automatisk når man legger til en fil for indexering. Og det skal da automatisk bli inkludert i det "globale søket" som søkemotoren gjør. 
+Indexeringen skal være riktig satt opp, og automatisk når man legger til en fil for indexering. Og det skal da automatisk bli inkludert i det "globale søket" som søkemotoren gjør.
 
 ### 2.3 Ønsket sluttprodukt
 <!-- Alle features dere ønsker i en ideell verden -->
 
 **Ønsket features på sluttprodukt:**
-* Enkell opplasting av fil / filer eller mapper med filer. 
+
+* Enkell opplasting av fil / filer eller mapper med filer.
 * Støtte for stort sett alle filer som:
   * .txt
   * .md
   * .pdf
   * .xaml
   * .csv
-  * osv. 
-* Enkelt kunne søke via: 
+  * osv.
+* Enkelt kunne søke via:
   * Enkelt søkeord
   * Flere søkeord
   * Hele søke queries
 * Et intuitivt UI som gjør det enkelt å bruke
-* At søket går fort og er effektivt. 
+* At søket går fort og er effektivt.
 * At hvem som helst skal kunne bruke det uten mye tidligere data-kunnskap
   
-
 ### 2.4 MVP
 <!-- Absolutt minimum for at systemet er "ferdig" -->
-* Riktig og automatisk indexering av .txt og .md filer. 
+* Riktig og automatisk indexering av .txt og .md filer.
 * Kunne søke via:
   * Enkelt søkeord
   * Flere søkeord
 * Et intuitivt UI som er enkelt å bruke
 * Raskt og effektivt søk
-* Enkelt å bruke av de fleste selv med lite forliggende kunnskap om data. 
+* Enkelt å bruke av de fleste selv med lite forliggende kunnskap om data.
 
 ---
 
@@ -119,14 +116,15 @@ Indexeringen skal være riktig satt opp, og automatisk når man legger til en fi
 ### Støttede filtyper
 
 **Fase 1:**
-- [ ] .txt
-- [ ] .md
+
+* [ ] .txt
+* [ ] .md
 
 **Fase 2 (fremtidig):**
-- [ ] .pdf
-- [ ] .csv
-- [ ] .xaml
 
+* [ ] .pdf
+* [ ] .csv
+* [ ] .xaml
 
 ---
 
