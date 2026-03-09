@@ -34,12 +34,12 @@ Vi skal utvikle en platform hvor man kan enkelt søke på "søkeord" 1+. Eller l
 ### 1.3 Definisjoner og forkortelser
 <!-- F.eks: ES = Elasticsearch, WASM = WebAssembly -->
 
-| Begrep | Forklaring |
-|--------|------------|
-| ES     | Elastic Search |
-| WASM   | WebAssembly |
-| DB     | Database |
-| S3 | Bucket (filplassering i aws) |
+| Begrep | Forklaring                   |
+| ------ | ---------------------------- |
+| ES     | Elastic Search               |
+| WASM   | WebAssembly                  |
+| DB     | Database                     |
+| S3     | Bucket (filplassering i aws) |
 
 
 ---
@@ -48,12 +48,17 @@ Vi skal utvikle en platform hvor man kan enkelt søke på "søkeord" 1+. Eller l
 
 ### 2.1 Forretningsmål
 <!-- Hva skal systemet oppnå på et høyt nivå? -->
-Ved et høyt nivå som er ønskelig skal systemet:
-* Lett lese inn data. 
-* Finne relevant informasjon fra filer som er indexert. 
+
+Systemet skal gjøre det enkelt for brukere å raskt finne relevant innhold på tvers av mange indekserte dokumenter, uten å måtte manuelt lete gjennom filer.
 
 ### 2.2 Suksesskriterier
 <!-- Hva må være oppfylt for at prosjektet anses som vellykket? -->
+
+### 2.3 Ønsket sluttprodukt
+<!-- Alle features dere ønsker i en ideell verden – drømmeversjonen av systemet -->
+
+### 2.4 MVP (Minimum Viable Product)
+<!-- Det absolutte minimum som må være på plass for at systemet anses som "ferdig" og fungerende -->
 
 ---
 
@@ -64,7 +69,7 @@ Ved et høyt nivå som er ønskelig skal systemet:
 ### 3.1 Søkefunksjonalitet
 
 | ID   | Krav | Prioritet (Høy/Medium/Lav) | Status |
-|------|------|----------------------------|--------|
+| ---- | ---- | -------------------------- | ------ |
 | F-01 |      |                            |        |
 | F-02 |      |                            |        |
 | F-03 |      |                            |        |
@@ -72,21 +77,21 @@ Ved et høyt nivå som er ønskelig skal systemet:
 ### 3.2 Dokumenthåndtering
 
 | ID   | Krav | Prioritet | Status |
-|------|------|-----------|--------|
+| ---- | ---- | --------- | ------ |
 | F-10 |      |           |        |
 | F-11 |      |           |        |
 
 ### 3.3 Brukergrensesnitt
 
 | ID   | Krav | Prioritet | Status |
-|------|------|-----------|--------|
+| ---- | ---- | --------- | ------ |
 | F-20 |      |           |        |
 | F-21 |      |           |        |
 
 ### 3.4 Andre funksjonelle krav
 
 | ID   | Krav | Prioritet | Status |
-|------|------|-----------|--------|
+| ---- | ---- | --------- | ------ |
 | F-30 |      |           |        |
 
 ---
@@ -97,35 +102,35 @@ Ved et høyt nivå som er ønskelig skal systemet:
 
 ### 4.1 Ytelse
 
-| ID    | Krav | Måleverdi | Prioritet |
-|-------|------|-----------|-----------|
-| NF-01 | Responstid på søk | < ___ ms | |
-| NF-02 |      |           |           |
+| ID    | Krav              | Måleverdi | Prioritet |
+| ----- | ----------------- | --------- | --------- |
+| NF-01 | Responstid på søk | < ___ ms  |           |
+| NF-02 |                   |           |           |
 
 ### 4.2 Sikkerhet
 
 | ID    | Krav | Prioritet |
-|-------|------|-----------|
+| ----- | ---- | --------- |
 | NF-10 |      |           |
 | NF-11 |      |           |
 
 ### 4.3 Skalerbarhet
 
-| ID    | Krav | Prioritet |
-|-------|------|-----------|
-| NF-20 | Maks antall dokumenter systemet skal håndtere | |
-| NF-21 |      |           |
+| ID    | Krav                                          | Prioritet |
+| ----- | --------------------------------------------- | --------- |
+| NF-20 | Maks antall dokumenter systemet skal håndtere |           |
+| NF-21 |                                               |           |
 
 ### 4.4 Tilgjengelighet og driftstid
 
 | ID    | Krav | Prioritet |
-|-------|------|-----------|
+| ----- | ---- | --------- |
 | NF-30 |      |           |
 
 ### 4.5 Brukervennlighet
 
 | ID    | Krav | Prioritet |
-|-------|------|-----------|
+| ----- | ---- | --------- |
 | NF-40 |      |           |
 
 ---
@@ -147,7 +152,7 @@ Ved et høyt nivå som er ønskelig skal systemet:
 > Format: *Som en [brukertype] vil jeg [handling] slik at [verdi/mål]*
 
 | ID   | Brukerhistorie | Akseptansekriterier |
-|------|----------------|---------------------|
+| ---- | -------------- | ------------------- |
 | U-01 |                |                     |
 | U-02 |                |                     |
 | U-03 |                |                     |
@@ -160,7 +165,7 @@ Ved et høyt nivå som er ønskelig skal systemet:
 <!-- Fyll inn det som er bestemt -->
 
 | Komponent | Teknologi | Begrunnelse |
-|-----------|-----------|-------------|
+| --------- | --------- | ----------- |
 | Frontend  |           |             |
 | Backend   |           |             |
 | Søkemotor |           |             |
@@ -188,12 +193,12 @@ Ved et høyt nivå som er ønskelig skal systemet:
 
 ### 8.1 Testtyper
 
-| Testtype | Ansvarlig | Verktøy/Metode |
-|----------|-----------|----------------|
-| Enhetstesting |      |                |
-| Integrasjonstesting | |              |
-| Ytelsestesting |      |                |
-| Brukertesting  |      |                |
+| Testtype            | Ansvarlig | Verktøy/Metode |
+| ------------------- | --------- | -------------- |
+| Enhetstesting       |           |                |
+| Integrasjonstesting |           |                |
+| Ytelsestesting      |           |                |
+| Brukertesting       |           |                |
 
 ### 8.2 Akseptansekriterier for søk
 <!-- Konkrete målbare kriterier som må bestås -->
@@ -205,16 +210,16 @@ Ved et høyt nivå som er ønskelig skal systemet:
 
 > Ting som ennå ikke er besluttet eller trenger videre diskusjon.
 
-| ID | Spørsmål | Ansvarlig | Frist | Status |
-|----|----------|-----------|-------|--------|
-| Q-01 |        |           |       | Åpen   |
-| Q-02 |        |           |       | Åpen   |
+| ID   | Spørsmål | Ansvarlig | Frist | Status |
+| ---- | -------- | --------- | ----- | ------ |
+| Q-01 |          |           |       | Åpen   |
+| Q-02 |          |           |       | Åpen   |
 
 ---
 
 ## 10. Endringslogg
 
-| Versjon | Dato | Endring | Forfatter |
-|---------|------|---------|-----------|
-| 0.1     |      | Første utkast | |
-|         |      |         |           |
+| Versjon | Dato | Endring       | Forfatter |
+| ------- | ---- | ------------- | --------- |
+| 0.1     |      | Første utkast |           |
+|         |      |               |           |
