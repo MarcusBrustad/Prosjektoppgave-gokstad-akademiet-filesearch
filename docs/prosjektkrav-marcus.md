@@ -9,7 +9,7 @@
 * Skulle kunne enkelt åpne en side med et søkefelt for å søke; ord, tekst, lignende?
 * Få resultat fra tekstfilen.
 * Vise filen -> Kunne åpne filen?
-  
+
 ### Hva trengs for txt search?
 
 Vi trenger å indexere.
