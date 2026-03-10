@@ -71,7 +71,7 @@ Hoved Endpoints（Forslag）:
 
 Indexnavn: files
 
-```
+```txt
 Mapping（Forslag）:
 {
   "mappings": {
