@@ -1,0 +1,43 @@
+# ===== .NET =====
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.rsuser
+
+# ===== RIDER / JETBRAINS =====
+.idea/
+*.DotSettings.user
+
+# ===== VSCODE =====
+.vscode/
+
+# ===== DOTNET PUBLISH =====
+publish/
+**/Properties/launchSettings.json
+
+# ===== NUGET =====
+*.nupkg
+*.snupkg
+project.lock.json
+packages/
+nuget.config
+
+# ===== LOGS =====
+*.log
+logs/
+
+# ===== DOCKER =====
+.env
+.env.local
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== ELASTIC =====
+elastic-search-docker-test/
