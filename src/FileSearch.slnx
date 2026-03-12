@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FileSearch.Api/FileSearch.Api.csproj" />
+  <Project Path="FileSearch.Web/FileSearch.Web.csproj" />
+</Solution>
