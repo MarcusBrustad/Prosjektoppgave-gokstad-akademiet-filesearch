@@ -8,5 +8,6 @@ public enum ErrorType
     Forbidden,
     Validation,
     Unauthorized,
-    SearchKeyWordWrong
+    Index,
+    Search
 }
