@@ -1,0 +1,44 @@
+
+"settings": {
+    "analysis": {
+        "analyzer": {
+            "ngram_analyzer": {
+                "type": "custom",
+                "tokenizer": "content_tokenizer",
+                "filter": ["lowercase"]
+            },
+            "tittel_analyzer": {
+                "type": "custom",
+                "tokenizer": "tittel_tokenizer",
+                "filter": ["lowercase"]
+            }
+        },
+        "tokenizer" : {
+            "content_tokenizer": {
+                "type": "ngram",
+                "min_gram": 3,
+                "max_gram": 3
+            },
+            "tittel_tokenizer": {
+                "type": "ngram",
+                "min_gram": 3,
+                "max_gram": 4
+            }
+        }
+    }
+},
+"mappings": {
+    "properties": {
+        "titles": { 
+            "type": "text",
+            "analyzer": "tittel_analyzer"
+        },
+        "innhold": {
+            "type": "text",
+            "analyzer": "ngram_analyzer"
+        },
+        "content_hash": { "type": "keyword"},
+        "lastet_opp": { "type": "date"}
+    }
+}
+}
