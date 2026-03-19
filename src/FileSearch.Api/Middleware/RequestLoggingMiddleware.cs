@@ -22,9 +22,28 @@ public class RequestLoggingMiddleware(ILogger<RequestLoggingMiddleware> logger) 
             }
             finally
             {
-                
+                if (!exceptionOccured)
+                {
+                    var statusCode = context.Response.StatusCode;
+                    var level = MapLogLevel(statusCode);
+
+                    logger.Log(level,
+                        "HTTP {Method} {Path} completed wwith {StatusCode}",
+                        context.Request.Method,
+                        context.Request.Path,
+                        statusCode);
+                }
             }
         }
-        throw new NotImplementedException();
+    }
+
+    private static LogLevel MapLogLevel(int statusCode)
+    {
+        return statusCode switch
+        {
+            >= 500 => LogLevel.Error,
+            >= 400 => LogLevel.Warning,
+            _ => LogLevel.Information
+        };
     }
 }
