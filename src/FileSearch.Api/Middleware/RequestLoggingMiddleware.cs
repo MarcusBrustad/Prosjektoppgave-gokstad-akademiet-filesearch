@@ -9,6 +9,8 @@ public class RequestLoggingMiddleware(ILogger<RequestLoggingMiddleware> logger) 
     {
         using (LogContext.PushProperty("TraceId", context.TraceIdentifier))
         {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            context.Items["RequestStopwatch"] = stopwatch;
             var exceptionOccured = false;
 
             try
@@ -22,16 +24,32 @@ public class RequestLoggingMiddleware(ILogger<RequestLoggingMiddleware> logger) 
             }
             finally
             {
+                stopwatch.Stop();
                 if (!exceptionOccured)
                 {
                     var statusCode = context.Response.StatusCode;
                     var level = MapLogLevel(statusCode);
 
-                    logger.Log(level,
-                        "HTTP {Method} {Path} completed wwith {StatusCode}",
-                        context.Request.Method,
-                        context.Request.Path,
-                        statusCode);
+                    if (level >= LogLevel.Warning)
+                    {
+                        logger.Log(level,
+                            "HTTP {Method} {Path} completed with {StatusCode} | Headers: {Headers}. Request timed at {ElapesMS}ms",
+                            context.Request.Method,
+                            context.Request.Path,
+                            statusCode,
+                            context.Request.Headers,
+                            stopwatch.ElapsedMilliseconds);
+                    }
+                    else
+                    {
+                        logger.Log(level,
+                            "HTTP {Method} {Path} completed with {StatusCode} in {ElapsedMS}ms",
+                            context.Request.Method,
+                            context.Request.Path,
+                            statusCode,
+                            stopwatch.ElapsedMilliseconds);
+                    }
+                    
                 }
             }
         }
