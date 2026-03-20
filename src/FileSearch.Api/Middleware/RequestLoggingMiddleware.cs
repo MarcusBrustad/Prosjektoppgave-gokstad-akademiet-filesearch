@@ -33,7 +33,7 @@ public class RequestLoggingMiddleware(ILogger<RequestLoggingMiddleware> logger) 
                     if (level >= LogLevel.Warning)
                     {
                         logger.Log(level,
-                            "HTTP {Method} {Path} completed with {StatusCode} | Headers: {Headers}. Request timed at {ElapesMS}ms",
+                            "HTTP {Method} {Path} completed with {StatusCode} | Headers: {Headers}. Request timed at {ElapsedMs}ms",
                             context.Request.Method,
                             context.Request.Path,
                             statusCode,

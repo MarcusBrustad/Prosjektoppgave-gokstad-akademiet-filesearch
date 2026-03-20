@@ -22,6 +22,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
             "Unhandled exception occured. TraceId: {TraceId}, Duration {Duration}ms",
             traceId,
             elapsed);
+
+            
         throw new NotImplementedException();
 
     }
