@@ -1,3 +1,4 @@
+using Elastic.Clients.Elasticsearch;
 using FileSearch.Api.Extensions;
 using FileSearch.Api.Middleware;
 using Serilog;
@@ -8,6 +9,9 @@ builder.AddSerilog();
 builder.Services.AddScoped<RequestLoggingMiddleware>();
 
 builder.Services.AddProblemDetails();
+
+var settings = new ElasticsearchClientSettings(new Uri("http://localhost:9200"));
+builder.Services.AddSingleton(new ElasticsearchClient(settings));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
