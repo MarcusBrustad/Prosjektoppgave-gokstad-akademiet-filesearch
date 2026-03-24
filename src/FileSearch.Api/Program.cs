@@ -10,12 +10,16 @@ builder.Services.AddScoped<RequestLoggingMiddleware>();
 
 builder.Services.AddProblemDetails();
 
-var settings = new ElasticsearchClientSettings(new Uri("http://localhost:9200"));
+var url = builder.Configuration["Elasticsearch:Url"] ??
+          throw new InvalidOperationException("Elasticsearch:Url is not configured");
+var indexName = builder.Configuration["Elasticsearch:Indices:Files"] ??
+                throw new InvalidOperationException("Elasticsearch:Indices:Files is not configured");
+var settings = new ElasticsearchClientSettings(new Uri(url)).DefaultIndex(indexName);
 builder.Services.AddSingleton(new ElasticsearchClient(settings));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi();  
 
 var app = builder.Build();
 
