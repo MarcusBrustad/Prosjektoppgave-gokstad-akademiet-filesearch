@@ -11,14 +11,18 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileReposito
     public async Task<Result<FileDocument>> IndexFileAsync(FileDocument document)
     {
         var response = await _es.IndexAsync(document);
-        return response.IsValidResponse ? document : AppErrors.FileNotIndexed;
+        return response.IsValidResponse 
+            ? document 
+            : AppErrors.FileNotIndexed;
     }
 
     public async Task<Result<FileDocument>> GetByIdAsync(Guid id)
     {
         var response = await _es.GetAsync<FileDocument>(id);
         if (!response.IsValidResponse) return AppErrors.GetFailed;
-        return response.Found ?  response.Source! : AppErrors.FileNotFound;
+        return response.Found 
+            ?  response.Source! 
+            : AppErrors.FileNotFound;
     }
 
     public async Task<Result<List<FileDocument>>> SearchAsync(string keyword)
@@ -30,6 +34,8 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileReposito
                 )
             )
         );
-        return response.IsValidResponse ? response.Documents.ToList() : AppErrors.SearchFailed;
+        return response.IsValidResponse 
+            ? response.Documents.ToList() 
+            : AppErrors.SearchFailed;
     }
 }
