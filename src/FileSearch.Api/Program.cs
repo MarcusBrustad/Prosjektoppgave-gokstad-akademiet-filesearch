@@ -1,20 +1,25 @@
 using Elastic.Clients.Elasticsearch;
 using FileSearch.Api.Extensions;
 using FileSearch.Api.Middleware;
+using FileSearch.Api.Repository;
 using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.AddSerilog();
 builder.Services.AddScoped<RequestLoggingMiddleware>();
+builder.Services.AddScoped<IFileRepository, ElasticsearchFileRepository>();
 
 builder.Services.AddProblemDetails();
 
 var url = builder.Configuration["Elasticsearch:Url"] ??
           throw new InvalidOperationException("Elasticsearch:Url is not configured");
+
 var indexName = builder.Configuration["Elasticsearch:Indices:Files"] ??
                 throw new InvalidOperationException("Elasticsearch:Indices:Files is not configured");
+
 var settings = new ElasticsearchClientSettings(new Uri(url)).DefaultIndex(indexName);
+
 builder.Services.AddSingleton(new ElasticsearchClient(settings));
 
 builder.Services.AddControllers();
