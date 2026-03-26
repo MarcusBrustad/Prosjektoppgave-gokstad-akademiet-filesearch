@@ -1,10 +1,11 @@
-﻿using FileSearch.Api.Models;
+﻿using FileSearch.Api.Errors;
+using FileSearch.Api.Models;
 
 namespace FileSearch.Api.Repository;
 
 public interface IFileRepository
 {
-    Task<FileDocument> IndexFileAsync(FileDocument entity);
-    Task<FileDocument> GetByIdAsync(Guid id);
-    Task<IEnumerable<FileDocument>> SearchAsync(string keyword);
+    Task<Result<FileDocument>> IndexFileAsync(FileDocument document);
+    Task<Result<FileDocument>> GetByIdAsync(Guid id);
+    Task<Result<List<FileDocument>>> SearchAsync(string keyword);
 }
