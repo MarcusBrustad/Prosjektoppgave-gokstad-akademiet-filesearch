@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.AddSerilog();
 builder.Services.AddScoped<RequestLoggingMiddleware>();
+builder.Services.AddScoped<IHashedContentRepository, HashedContentRepository>();
 
 builder.Services.AddProblemDetails();
 
