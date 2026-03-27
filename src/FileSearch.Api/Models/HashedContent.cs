@@ -1,6 +1,8 @@
-﻿namespace FileSearch.Api.Models;
+﻿using FileSearch.Api.DataBase;
 
-public record HashedContent
+namespace FileSearch.Api.Models;
+
+public record HashedContent : IEntity
 {
     public Guid Id { get; init; }
     public string ContentHash { get; init; } =  string.Empty;

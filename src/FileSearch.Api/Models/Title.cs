@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using FileSearch.Api.DataBase;
 
 namespace FileSearch.Api.Models;
 
-public record Title
+public record Title : IEntity
 {
     public Guid  Id { get; init; }
     public string TitleName { get; init; } = string.Empty;
