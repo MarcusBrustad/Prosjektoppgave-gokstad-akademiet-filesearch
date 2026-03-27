@@ -3,7 +3,7 @@
 namespace FileSearch.Api.DataBase;
 
 public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRepository<T>
-    where T: class
+    where T: class, IEntity
 {
     public virtual async Task<T?> GetByIdAsync(Guid id)
     {
@@ -22,4 +22,19 @@ public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRe
         await dbContext.SaveChangesAsync();
         return entity;
     }
+    
+    public virtual async Task<T> UpdateAsync(T entity)
+    {
+        dbContext.Entry(entity).State = EntityState.Modified;
+        await dbContext.SaveChangesAsync();
+        return entity;
+    }
+
+    public virtual async Task<T> DeleteAsync(T entity)
+    {
+        dbContext.Remove(entity);
+        await dbContext.SaveChangesAsync();
+        return entity;
+    }
+    
 }
