@@ -11,15 +11,14 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileReposito
     public async Task<Result<FileDocument>> IndexFileAsync(FileDocument document)
     {
         var response = await _es.IndexAsync(document);
-        return response.IsValidResponse 
-            ? document 
-            : AppErrors.FileNotIndexed;
+        return response.IsValidResponse
+            ? document
+            : throw new Exception("Could not index file");
     }
 
     public async Task<Result<FileDocument>> GetByIdAsync(Guid id)
     {
         var response = await _es.GetAsync<FileDocument>(id);
-        if (!response.IsValidResponse) return AppErrors.GetFailed;
         return response.Found 
             ?  response.Source! 
             : AppErrors.FileNotFound;
