@@ -5,35 +5,35 @@ namespace FileSearch.Api.DataBase;
 public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRepository<T>
     where T: class, IEntity
 {
+    protected readonly FilesearchDbContext DbContext = dbContext;
     public virtual async Task<T?> GetByIdAsync(Guid id)
     {
-        return await dbContext.Set<T>().FindAsync(id);
-        
+        return await DbContext.Set<T>().FindAsync(id);
     }
 
     public virtual async Task<IEnumerable<T>> GetAllAsync()
     {
-        return await dbContext.Set<T>().ToListAsync();
+        return await DbContext.Set<T>().ToListAsync();
     }
 
     public virtual async Task<T> CreateAsync(T entity)
     {
-        await dbContext.Set<T>().AddAsync(entity);
-        await dbContext.SaveChangesAsync();
+        await DbContext.Set<T>().AddAsync(entity);
+        await DbContext.SaveChangesAsync();
         return entity;
     }
     
     public virtual async Task<T> UpdateAsync(T entity)
     {
-        dbContext.Entry(entity).State = EntityState.Modified;
-        await dbContext.SaveChangesAsync();
+        DbContext.Entry(entity).State = EntityState.Modified;
+        await DbContext.SaveChangesAsync();
         return entity;
     }
 
     public virtual async Task<T> DeleteAsync(T entity)
     {
-        dbContext.Remove(entity);
-        await dbContext.SaveChangesAsync();
+        DbContext.Remove(entity);
+        await DbContext.SaveChangesAsync();
         return entity;
     }
     
