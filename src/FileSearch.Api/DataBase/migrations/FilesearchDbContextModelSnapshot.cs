@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace FileSearch.Api.DataBase.migrations
+namespace FileSearch.Api.Database.migrations
 {
     [DbContext(typeof(FilesearchDbContext))]
     partial class FilesearchDbContextModelSnapshot : ModelSnapshot
@@ -34,9 +34,12 @@ namespace FileSearch.Api.DataBase.migrations
 
                     b.Property<string>("ContentHash")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ContentHash")
+                        .IsUnique();
 
                     b.ToTable("HashedContent", (string)null);
                 });

@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace FileSearch.Api.DataBase.migrations
+namespace FileSearch.Api.Database.migrations
 {
     [DbContext(typeof(FilesearchDbContext))]
-    [Migration("20260326154528_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260330124148_InitialCreateWithIndexContentHash")]
+    partial class InitialCreateWithIndexContentHash
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -37,9 +37,12 @@ namespace FileSearch.Api.DataBase.migrations
 
                     b.Property<string>("ContentHash")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ContentHash")
+                        .IsUnique();
 
                     b.ToTable("HashedContent", (string)null);
                 });

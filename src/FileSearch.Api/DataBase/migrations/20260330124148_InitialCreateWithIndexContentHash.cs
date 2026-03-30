@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace FileSearch.Api.DataBase.migrations
+namespace FileSearch.Api.Database.migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class InitialCreateWithIndexContentHash : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,7 +19,7 @@ namespace FileSearch.Api.DataBase.migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
-                    ContentHash = table.Column<string>(type: "longtext", nullable: false)
+                    ContentHash = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     BucketPath = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
@@ -53,6 +53,12 @@ namespace FileSearch.Api.DataBase.migrations
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_HashedContent_ContentHash",
+                table: "HashedContent",
+                column: "ContentHash",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Titles_HashedContentId",
