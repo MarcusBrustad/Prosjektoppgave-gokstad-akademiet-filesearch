@@ -1,6 +1,8 @@
+using FileSearch.Api.DataBase;
 using Elastic.Clients.Elasticsearch;
 using FileSearch.Api.Extensions;
 using FileSearch.Api.Middleware;
+using Microsoft.EntityFrameworkCore;
 using FileSearch.Api.Repository;
 using Serilog;
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.AddSerilog();
 builder.Services.AddScoped<RequestLoggingMiddleware>();
+builder.Services.AddScoped<IHashedContentRepository, HashedContentRepository>();
 builder.Services.AddScoped<IFileRepository, ElasticsearchFileRepository>();
 
 builder.Services.AddProblemDetails();
@@ -24,8 +27,15 @@ builder.Services.AddSingleton(new ElasticsearchClient(settings));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();  
+builder.Services.AddOpenApi();
 
+
+builder.Services.AddDbContext<FilesearchDbContext>(options =>
+{
+    options.UseMySql(builder.Configuration.GetConnectionString("DefaultConnection"),
+        ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("DefaultConnection"))
+    );
+});
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
