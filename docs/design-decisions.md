@@ -1,0 +1,10 @@
+# Design Decisions
+
+- Splitt IndexService og SearchSerice i to, formålene er annerledes pluss sånn blir det mer clean
+- Bruker S3 fra start, trengs som en del av MVP, og vet ikke om vi får tid til å refaktorere
+- Kjører indexing og mapping setup i kode istedenfor json setup (hvordan ES mottar det)
+- Når en ny fil blir lastet opp, går flyten sånn:
+    - den først kjøres opp mot databasen
+    - sjekkes om hashverdi eksisterer.
+        - hvis ja: skal ikke laste opp til S3, men sjekkes opp mot metadata som tittel, hvis tittel skal tittel lagres i index
+        - hvis nei: laste opp til S3 og hashen indexeres
