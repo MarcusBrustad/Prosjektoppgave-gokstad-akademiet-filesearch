@@ -1,6 +1,7 @@
 ﻿using Elastic.Clients.Elasticsearch;
 using FileSearch.Api.Errors;
 using FileSearch.Api.Models;
+using FileSearch.Api.Repository.Interfaces;
 
 namespace FileSearch.Api.Repository;
 

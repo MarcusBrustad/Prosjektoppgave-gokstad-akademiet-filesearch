@@ -1,7 +1,7 @@
 ﻿using FileSearch.Api.Errors;
 using FileSearch.Api.Models;
 
-namespace FileSearch.Api.Repository;
+namespace FileSearch.Api.Repository.Interfaces;
 
 public interface IFileRepository
 {

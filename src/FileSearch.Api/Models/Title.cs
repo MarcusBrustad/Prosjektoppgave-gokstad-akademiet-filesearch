@@ -1,5 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using FileSearch.Api.DataBase;
+using FileSearch.Api.Repository;
+using FileSearch.Api.Repository.Interfaces;
 
 namespace FileSearch.Api.Models;
 

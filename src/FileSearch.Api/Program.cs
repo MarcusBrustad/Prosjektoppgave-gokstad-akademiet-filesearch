@@ -4,6 +4,7 @@ using FileSearch.Api.Extensions;
 using FileSearch.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 using FileSearch.Api.Repository;
+using FileSearch.Api.Repository.Interfaces;
 using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 

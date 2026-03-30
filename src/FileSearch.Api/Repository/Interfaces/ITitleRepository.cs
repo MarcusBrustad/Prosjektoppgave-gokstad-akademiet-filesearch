@@ -1,6 +1,6 @@
 ﻿using FileSearch.Api.Models;
 
-namespace FileSearch.Api.DataBase;
+namespace FileSearch.Api.Repository.Interfaces;
 
 public interface ITitleRepository : IBaseRepository<Title>
 {

@@ -1,4 +1,4 @@
-﻿namespace FileSearch.Api.DataBase;
+﻿namespace FileSearch.Api.Repository.Interfaces;
 
 public interface IBaseRepository<T> 
 {
