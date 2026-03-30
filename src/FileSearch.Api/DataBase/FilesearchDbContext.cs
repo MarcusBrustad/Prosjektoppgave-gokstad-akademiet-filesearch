@@ -17,6 +17,10 @@ public class FilesearchDbContext(DbContextOptions<FilesearchDbContext> options) 
             .HasMany(hc => hc.Titles)
             .WithOne(t => t.HashedContent)
             .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<HashedContent>()
+            .HasIndex(f => f.ContentHash)
+            .IsUnique();
+        
         modelBuilder.Entity<Title>()
             .ToTable("Titles");
     }
