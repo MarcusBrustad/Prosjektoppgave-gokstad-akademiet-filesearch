@@ -8,8 +8,9 @@ namespace FileSearch.Api.Repository;
 public class HashedContentRepository(FilesearchDbContext dbContext) 
     : BaseRepository<HashedContent>(dbContext), IHashedContentRepository
 {
-    public async Task<bool> HashContentExists(string hash)
+    public async Task<HashedContent?> GetHashedContentByHash(string hash)
     {
-        return await DbContext.HashedContents.AnyAsync(h => h.ContentHash == hash);
+        return await DbContext.HashedContents.FirstOrDefaultAsync(
+            h => h.ContentHash == hash);
     }
 }
