@@ -11,4 +11,13 @@ public record HashedContent : IEntity
     public string BucketPath { get; init; } = string.Empty;
     
     public ICollection<Title> Titles { get; init; } = new HashSet<Title>();
+    
+    public static HashedContent Create(string contentHash, string bucketPath) => 
+        new ()
+        {
+            Id = Guid.NewGuid(),
+            ContentHash = contentHash,
+            BucketPath = bucketPath
+        };
+    
 }
