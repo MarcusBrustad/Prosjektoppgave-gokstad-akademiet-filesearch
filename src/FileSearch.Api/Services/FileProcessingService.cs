@@ -19,7 +19,7 @@ public class FileProcessingService(
         
         using var sha256Hash = SHA256.Create();
         contentStream.Position = 0;
-        var hashValue = sha256Hash.ComputeHash(contentStream);
+        var hashValue = await sha256Hash.ComputeHashAsync(contentStream);
         var contentHash = Convert.ToHexString(hashValue);
         
         var existingContent = await hashedContentRepository.GetHashedContentByHash(contentHash);
@@ -33,12 +33,40 @@ public class FileProcessingService(
             var titleData = Title.Create(file.FileName, existingContent.Id);
             var addedTitle = await titleRepository.CreateAsync(titleData);
 
+            try
+            {
+                await fileRepository.AddTitleAsync(contentHash, addedTitle.TitleName);
+            }
+            catch (Exception ex)
+            {
+                await titleRepository.DeleteAsync(addedTitle);
+                return AppErrors.IndexFailed;
+                // TODO: Compensating operation if deleteasync fails. To ensure data consistency across systems. 
+            }
+
             return FileProcessedDto.FromTitle(addedTitle);
         }
 
+        contentStream.Position = 0;
+        using var reader = new StreamReader(contentStream);
+        var textContent = await reader.ReadToEndAsync();
+
         var hashedContentData = HashedContent.Create(contentHash, "placeholder");
+        var title = Title.Create(file.FileName, hashedContentData.Id);
+        
+        var esFile = FileDocument.Create(
+            [title.TitleName], 
+            "placeholder", 
+            textContent, 
+            contentHash, 
+            null);
 
-        throw new NotImplementedException();
+        var addedHashedContent = await hashedContentRepository.CreateAsync(hashedContentData);
+        var addedTitleFull = await titleRepository.CreateAsync(title);
 
+        await fileRepository.IndexFileAsync(esFile);
+
+        return FileProcessedDto.FromTitle(addedTitleFull);
+        
     }
 }
