@@ -10,7 +10,7 @@ public record HashedContent : IEntity
     public string ContentHash { get; init; } =  string.Empty;
     public string BucketPath { get; init; } = string.Empty;
     
-    public ICollection<Title> Titles { get; init; } = new HashSet<Title>();
+    public ICollection<Title> Titles { get; set; } = new HashSet<Title>();
     
     public static HashedContent Create(string contentHash, string bucketPath) => 
         new ()
