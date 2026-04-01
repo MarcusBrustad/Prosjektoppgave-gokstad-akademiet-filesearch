@@ -37,7 +37,7 @@ public class FileProcessingService(
             {
                 await fileRepository.AddTitleAsync(contentHash, addedTitle.TitleName);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await titleRepository.DeleteAsync(addedTitle);
                 return AppErrors.IndexFailed;
