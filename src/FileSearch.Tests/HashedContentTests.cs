@@ -1,5 +1,6 @@
 ﻿using FileSearch.Api.DataBase;
 using FileSearch.Api.Models;
+using FileSearch.Api.Repository;
 using Microsoft.EntityFrameworkCore;
 
 namespace FileSearch.Tests;
