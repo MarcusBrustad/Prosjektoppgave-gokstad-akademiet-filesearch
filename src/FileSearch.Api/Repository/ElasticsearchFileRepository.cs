@@ -7,35 +7,54 @@ namespace FileSearch.Api.Repository;
 
 public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileRepository
 {
-    private readonly ElasticsearchClient _es = es;
-    
-    public async Task<Result<FileDocument>> IndexFileAsync(FileDocument document)
+    public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {
-        var response = await _es.IndexAsync(document);
+        var response = await es.IndexAsync(document);
         return response.IsValidResponse
             ? document
             : throw new Exception("Could not index file");
     }
 
-    public async Task<Result<FileDocument>> GetByIdAsync(Guid id)
+    public async Task<FileDocument?> GetByIdAsync(Guid id)
     {
-        var response = await _es.GetAsync<FileDocument>(id);
+        var response = await es.GetAsync<FileDocument>(id);
         return response.Found 
             ?  response.Source! 
-            : AppErrors.FileNotFound;
+            : null;
     }
 
-    public async Task<Result<List<FileDocument>>> SearchAsync(string keyword)
+    public async Task<List<FileDocument>> SearchAsync(string keyword)
     {
-        var response = await _es.SearchAsync<FileDocument>(s => s
+        var response = await es.SearchAsync<FileDocument>(s => s
             .Query(q => q
                 .MultiMatch(m => m
                     .Query(keyword)
                 )
             )
         );
-        return response.IsValidResponse 
-            ? response.Documents.ToList() 
-            : AppErrors.SearchFailed;
+        return response.IsValidResponse
+            ? response.Documents.ToList()
+            : throw new Exception("Search failed");
+    }
+    
+    public async Task AddTitleAsync(string contentHash, string newTitle)
+    {
+        
+        var response = await es.UpdateByQueryAsync<FileDocument>(u => u
+            .Query(q => q
+                .Term(t => t
+                    .Field(f => f.ContentHash)
+                    .Value(contentHash))
+            )
+            .Script(s => s
+                .Source(
+                    "if (!ctx._source.titles.contains(params.newTitle)) {ctx._source.titles.Add(params.newTitle) }")
+                .Params(p => p.Add("newTitle", newTitle))
+            )
+            .Refresh()
+        );
+
+        if (!response.IsValidResponse)
+            throw new Exception("Update failed");
     }
 }
