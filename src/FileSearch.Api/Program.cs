@@ -8,6 +8,7 @@ using FileSearch.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 using FileSearch.Api.Repository;
 using FileSearch.Api.Repository.Interfaces;
+using FileSearch.Api.Services;
 using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,9 @@ builder.AddSerilog();
 builder.Services.AddScoped<RequestLoggingMiddleware>();
 builder.Services.AddScoped<IHashedContentRepository, HashedContentRepository>();
 builder.Services.AddScoped<IFileRepository, ElasticsearchFileRepository>();
+builder.Services.AddScoped<ITitleRepository, TitleRepository>();
+builder.Services.AddScoped<IFilesearchService, FilesearchService>();
+builder.Services.AddScoped<IFileProcessingService, FileProcessingService>();
 
 builder.Services.AddProblemDetails();
 
