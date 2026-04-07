@@ -1,7 +1,9 @@
 ﻿using Elastic.Clients.Elasticsearch;
+using Elastic.Clients.Elasticsearch.Core.Search;
 using FileSearch.Api.Errors;
 using FileSearch.Api.Models;
 using FileSearch.Api.Repository.Interfaces;
+
 
 namespace FileSearch.Api.Repository;
 
@@ -22,8 +24,8 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileReposito
             ?  response.Source! 
             : null;
     }
-
-    public async Task<List<FileDocument>> SearchAsync(string keyword)
+    
+    public async Task<List<FileSearchResult>> SearchAsync(string keyword)
     {
         var response = await es.SearchAsync<FileDocument>(s => s
             .Query(q => q
@@ -31,10 +33,24 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileReposito
                     .Query(keyword)
                 )
             )
+            .Highlight(h => h
+                .Fields(f => f
+                    .Add(ff => ff.Content, new HighlightField())
+                    .Add(ff => ff.Titles, new HighlightField())))
         );
-        return response.IsValidResponse
-            ? response.Documents.ToList()
-            : throw new Exception("Search failed");
+        
+        if (!response.IsValidResponse)
+            throw new Exception("Search failed");
+        
+        return response.Hits.Select(hit =>
+        {
+            var highlights = hit.Highlight?.Select(kvp =>
+                HighlightEntry.Create(kvp.Key, kvp.Value.ToList())
+            ).ToList() ?? [];
+
+            return FileSearchResult.Create(hit.Source!, highlights, hit.Score);
+
+        }).ToList();
     }
     
     public async Task AddTitleAsync(string contentHash, string newTitle)
