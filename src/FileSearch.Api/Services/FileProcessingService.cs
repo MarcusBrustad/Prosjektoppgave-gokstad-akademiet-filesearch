@@ -12,7 +12,6 @@ public class FileProcessingService(
     ITitleRepository titleRepository)
     : IFileProcessingService
 {
-    
     public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(IFormFile file)
     {
         var contentStream = file.OpenReadStream();
@@ -61,7 +60,7 @@ public class FileProcessingService(
             contentHash, 
             null);
 
-        var addedHashedContent = await hashedContentRepository.CreateAsync(hashedContentData);
+        await hashedContentRepository.CreateAsync(hashedContentData);
         var addedTitleFull = await titleRepository.CreateAsync(title);
 
         await fileRepository.IndexFileAsync(esFile);
