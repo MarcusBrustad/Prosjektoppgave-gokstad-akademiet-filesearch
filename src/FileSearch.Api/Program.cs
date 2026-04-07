@@ -1,3 +1,6 @@
+using Amazon;
+using Amazon.Runtime;
+using Amazon.S3;
 using FileSearch.Api.DataBase;
 using Elastic.Clients.Elasticsearch;
 using FileSearch.Api.Extensions;
@@ -18,13 +21,21 @@ builder.Services.AddProblemDetails();
 
 var url = builder.Configuration["Elasticsearch:Url"] ??
           throw new InvalidOperationException("Elasticsearch:Url is not configured");
-
 var indexName = builder.Configuration["Elasticsearch:Indices:Files"] ??
                 throw new InvalidOperationException("Elasticsearch:Indices:Files is not configured");
-
 var settings = new ElasticsearchClientSettings(new Uri(url)).DefaultIndex(indexName);
-
 builder.Services.AddSingleton(new ElasticsearchClient(settings));
+
+var region = builder.Configuration["S3:Region"] ??
+             throw new InvalidOperationException("S3 region is not configured");
+var bucketName = builder.Configuration["S3:BucketName"] ??
+                 throw new InvalidOperationException("S3 bucket name is not configured");
+var accessKey = builder.Configuration["S3:AccessKey"] ??
+                throw new InvalidOperationException("S3 access key is not configured");
+var secretKey = builder.Configuration["S3:SecretKey"] ??
+                throw new InvalidOperationException("S3 secret key is not configured");
+var credentials = new BasicAWSCredentials(accessKey, secretKey);
+builder.Services.AddSingleton(new AmazonS3Client(credentials, RegionEndpoint.GetBySystemName(region)));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
