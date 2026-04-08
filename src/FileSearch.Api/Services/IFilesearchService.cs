@@ -5,5 +5,5 @@ namespace FileSearch.Api.Services;
 
 public interface IFilesearchService
 {
-    Task<Result<IEnumerable<FilesearchDto>>> SearchFileAsync(string searchString);
+    Task<Result<IEnumerable<FilesearchDto>>> SearchFilesAsync(string searchString);
 }

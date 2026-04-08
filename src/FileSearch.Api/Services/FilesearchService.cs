@@ -6,7 +6,7 @@ namespace FileSearch.Api.Services;
 
 public class FilesearchService(IFileRepository fileRepo) : IFilesearchService
 {
-    public async Task<Result<IEnumerable<FilesearchDto>>> SearchFileAsync(string searchString)
+    public async Task<Result<IEnumerable<FilesearchDto>>> SearchFilesAsync(string searchString)
     {
         var results = await fileRepo.SearchAsync(searchString);
         return results.Select(r => 
