@@ -1,8 +1,8 @@
 using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
-using FileSearch.Api.DataBase;
 using Elastic.Clients.Elasticsearch;
+using FileSearch.Api.Database;
 using FileSearch.Api.Extensions;
 using FileSearch.Api.Middleware;
 using Microsoft.EntityFrameworkCore;

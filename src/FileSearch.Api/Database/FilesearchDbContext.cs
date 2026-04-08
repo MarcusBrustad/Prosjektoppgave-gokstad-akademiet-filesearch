@@ -1,7 +1,7 @@
 ﻿using FileSearch.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace FileSearch.Api.DataBase;
+namespace FileSearch.Api.Database;
 
 public class FilesearchDbContext(DbContextOptions<FilesearchDbContext> options) : DbContext(options)
 {
