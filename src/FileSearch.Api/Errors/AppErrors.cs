@@ -7,4 +7,8 @@ public static class AppErrors
     public static Error IndexNotFound { get; } = new(ErrorType.NotFound, "Index not found");
     public static Error SearchFailed { get; } = new(ErrorType.BadRequest, "Search failed");
     public static Error DuplicateFile { get; } = new(ErrorType.Conflict, "Duplicate file");
+
+    public static Error InvalidSearchQuery { get; } = new(ErrorType.BadRequest, "Invalid search query");
+    public static Error InvalidFile { get; } = new(ErrorType.BadRequest, "Invalid file");
+    public static Error NoFile { get;  } = new (ErrorType.BadRequest, "No file uploaded");
 }
