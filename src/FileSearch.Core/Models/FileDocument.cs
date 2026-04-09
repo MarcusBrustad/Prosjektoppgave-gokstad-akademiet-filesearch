@@ -14,20 +14,27 @@ public class FileDocument
     public DateOnly UploadedAt { get; set; } 
     public string? S3Key { get; set; } = string.Empty;
 
+    private FileDocument(List<string> titles,
+        string filePath,
+        string content,
+        string contentHash,
+        string? s3Key)
+    {
+        Id = Guid.NewGuid();
+        FilePath = filePath;
+        Content = content;
+        ContentHash = contentHash;
+        S3Key = s3Key;
+        UploadedAt = DateOnly.FromDateTime(DateTime.UtcNow);
+        Titles = titles;
+    }
+
     public static FileDocument Create(List<string> titles,
         string filePath,
         string content,
         string contentHash,
-        string? s3Key) =>
-        new()
-        {
-            Id = Guid.NewGuid(),
-            Titles = titles, 
-            FilePath = filePath,
-            Content = content,
-            ContentHash = contentHash,
-            S3Key = s3Key,
-            UploadedAt = DateOnly.FromDateTime(DateTime.UtcNow)
-        };
+        string? s3Key) 
+            => new(titles, filePath, content, contentHash, s3Key);
+        
     
 }
