@@ -22,4 +22,8 @@
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0-nblumhardt-02322" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\FileSearch.Core\FileSearch.Core.csproj" />
+  </ItemGroup>
+
 </Project>
