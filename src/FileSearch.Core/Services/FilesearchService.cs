@@ -1,4 +1,8 @@
-﻿namespace FileSearch.Core.Services;
+﻿using FileSearch.Core.DTOs;
+using FileSearch.Core.Errors;
+using FileSearch.Core.Repository.Interfaces;
+
+namespace FileSearch.Core.Services;
 
 public class FilesearchService(IFileRepository fileRepo) : IFilesearchService
 {

@@ -1,4 +1,7 @@
-﻿namespace FileSearch.Core.Services;
+﻿using FileSearch.Core.DTOs;
+using FileSearch.Core.Errors;
+
+namespace FileSearch.Core.Services;
 
 public interface IFilesearchService
 {
