@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using FileSearch.Core.DTOs;
 using FileSearch.Core.Errors;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
@@ -11,9 +12,9 @@ public class FileProcessingService(
     ITitleRepository titleRepository)
     : IFileProcessingService
 {
-    public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(IFormFile file)
+    public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(FileData file)
     {
-        var contentStream = file.OpenReadStream();
+        var contentStream = file.ContentStream;
         
         using var sha256Hash = SHA256.Create();
         contentStream.Position = 0;
