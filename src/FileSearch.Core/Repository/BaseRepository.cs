@@ -1,0 +1,43 @@
+﻿using FileSearch.Core.Database;
+using FileSearch.Core.Models;
+using FileSearch.Core.Repository.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
+namespace FileSearch.Core.Repository;
+
+public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRepository<T>
+    where T: class, IEntity
+{
+    protected readonly FilesearchDbContext DbContext = dbContext;
+    public virtual async Task<T?> GetByIdAsync(Guid id)
+    {
+        return await DbContext.Set<T>().FindAsync(id);
+    }
+
+    public virtual async Task<IEnumerable<T>> GetAllAsync()
+    {
+        return await DbContext.Set<T>().ToListAsync();
+    }
+
+    public virtual async Task<T> CreateAsync(T entity)
+    {
+        await DbContext.Set<T>().AddAsync(entity);
+        await DbContext.SaveChangesAsync();
+        return entity;
+    }
+    
+    public virtual async Task<T> UpdateAsync(T entity)
+    {
+        DbContext.Entry(entity).State = EntityState.Modified;
+        await DbContext.SaveChangesAsync();
+        return entity;
+    }
+
+    public virtual async Task<T> DeleteAsync(T entity)
+    {
+        DbContext.Remove(entity);
+        await DbContext.SaveChangesAsync();
+        return entity;
+    }
+    
+}

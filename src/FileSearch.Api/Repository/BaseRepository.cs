@@ -1,4 +1,5 @@
 ﻿using FileSearch.Api.Database;
+using FileSearch.Api.Models;
 using FileSearch.Api.Repository.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
