@@ -1,0 +1,19 @@
+﻿namespace FileSearch.Core.Models;
+
+public record HashedContent : IEntity
+{
+    public Guid Id { get; init; }
+    public string ContentHash { get; init; } =  string.Empty;
+    public string BucketPath { get; init; } = string.Empty;
+    
+    public ICollection<Title> Titles { get; set; } = new HashSet<Title>();
+    
+    public static HashedContent Create(string contentHash, string bucketPath) => 
+        new ()
+        {
+            Id = Guid.NewGuid(),
+            ContentHash = contentHash,
+            BucketPath = bucketPath
+        };
+    
+}
