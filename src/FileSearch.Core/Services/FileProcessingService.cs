@@ -8,7 +8,7 @@ namespace FileSearch.Core.Services;
 
 public class FileProcessingService(
     IHashedContentRepository hashedContentRepository,
-    IFileRepository fileRepository,
+    IElasticsearchFileRepository fileRepository,
     ITitleRepository titleRepository)
     : IFileProcessingService
 {
