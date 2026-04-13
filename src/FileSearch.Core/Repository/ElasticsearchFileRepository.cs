@@ -5,7 +5,7 @@ using FileSearch.Core.Repository.Interfaces;
 
 namespace FileSearch.Core.Repository;
 
-public class ElasticsearchFileRepository(ElasticsearchClient es) : IFileRepository
+public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearchFileRepository
 {
     public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {

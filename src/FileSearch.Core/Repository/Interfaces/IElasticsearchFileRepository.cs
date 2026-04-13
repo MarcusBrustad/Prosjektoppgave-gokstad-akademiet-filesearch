@@ -2,7 +2,7 @@
 
 namespace FileSearch.Core.Repository.Interfaces;
 
-public interface IFileRepository
+public interface IElasticsearchFileRepository
 {
     Task<FileDocument> IndexFileAsync(FileDocument document);
     Task<FileDocument?> GetByIdAsync(Guid id);
