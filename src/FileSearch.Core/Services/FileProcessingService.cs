@@ -3,13 +3,15 @@ using FileSearch.Core.DTOs;
 using FileSearch.Core.Errors;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace FileSearch.Core.Services;
 
 public class FileProcessingService(
     IHashedContentRepository hashedContentRepository,
     IElasticsearchFileRepository esRepository,
-    ITitleRepository titleRepository)
+    ITitleRepository titleRepository,
+    ILogger<FileProcessingService> logger)
     : IFileProcessingService
 {
     public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(FileData file)
@@ -37,18 +39,22 @@ public class FileProcessingService(
         var title = await AddTitleToDb(file.FileName, hashedContent.Id);
         if (title is null)
         {
-            await DeleteFullFile(hashedContent, null);
-            return AppErrors.FileProcessingFailed;
+            var deleted = await DeleteFullFile(hashedContent, null);
+            if (!deleted)
+                logger.LogError("Rollback failed after title creation failure for hash {ContentHash}", contentHash);
+            return deleted ? AppErrors.FileProcessingFailed : AppErrors.RollbackFailed;
         }
-        
+
         var esFile = FileDocument.Create(
             [title.TitleName], "placeholder", 
             textContent, contentHash, null);
         var indexed = await AddFileToIndex(esFile);
         if (indexed is null)
         {
-            await DeleteFullFile(hashedContent, title);
-            return AppErrors.IndexFailed;
+            var deleted = await DeleteFullFile(hashedContent, title);
+            if (!deleted)
+                logger.LogError("Rollback failed after indexing failure for hash {ContentHash} - system may be in inconsistent state", contentHash);
+            return deleted ? AppErrors.IndexFailed : AppErrors.RollbackFailed;
         }
         
         return FileProcessedDto.FromTitle(title);
@@ -70,8 +76,10 @@ public class FileProcessingService(
         var titleAddedToIndex = await AddTitleToIndexedFile(hashedContent.ContentHash, addedTitle.TitleName);
         if (!titleAddedToIndex)
         {
-            await DeleteTitlesWhereAdded(addedTitle);
-            return AppErrors.IndexFailed;
+            var deleted = await DeleteTitlesWhereAdded(addedTitle);
+            if (!deleted)
+                logger.LogError("Rollback failed after indexing failure for title {TitleName}", addedTitle.TitleName);
+            return deleted ? AppErrors.IndexFailed : AppErrors.RollbackFailed;
         }
         return FileProcessedDto.FromTitle(addedTitle);
     }
@@ -113,29 +121,36 @@ public class FileProcessingService(
 
     private async Task<bool> DeleteTitlesWhereAdded(Title title)
     {
-        await titleRepository.DeleteAsync(title);
         try
         {
+            await titleRepository.DeleteAsync(title);
             await esRepository.DeleteTitleAsync(title.TitleName);
+            //TODO: Delete from bucket
+            return true;
         }
         catch (Exception)
         {
             return false;
         }
-        
-        //TODO: Delete from bucket
-        return true;
     }
 
-    private async Task DeleteFullFile(HashedContent? hashedContent, Title? title)
+    private async Task<bool> DeleteFullFile(HashedContent? hashedContent, Title? title)
     {
-        if (title is not null)
-            await titleRepository.DeleteAsync(title);
-        
-        if (hashedContent is not null)
-            await hashedContentRepository.DeleteAsync(hashedContent);
-        
-        //TODO: Delete from bucket when finished implementing
+        try
+        {
+            if (title is not null)
+                await titleRepository.DeleteAsync(title);
+
+            if (hashedContent is not null)
+                await hashedContentRepository.DeleteAsync(hashedContent);
+
+            //TODO: Delete from bucket when finished implementing
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
     
 
