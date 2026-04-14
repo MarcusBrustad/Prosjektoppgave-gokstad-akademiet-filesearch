@@ -8,11 +8,13 @@ public record FileProcessedDto
     public string FileName { get; init; }
     public DateTime ProcessedAt { get; init; }
 
-    public static FileProcessedDto FromTitle(Title title) => 
-        new () {
-            Id = title.Id,
-            FileName = title.TitleName,
-            ProcessedAt = DateTime.UtcNow
-        };
-    
+    private FileProcessedDto(Title title)
+    {
+        Id = title.Id;
+        FileName = title.TitleName;
+        ProcessedAt = DateTime.UtcNow;
+    }
+
+    public static FileProcessedDto FromTitle(Title title) =>
+        new(title);
 }
