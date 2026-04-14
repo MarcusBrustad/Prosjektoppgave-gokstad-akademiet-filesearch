@@ -2,7 +2,7 @@
 
 public interface IS3Repository
 {
-    Task<string> UploadAsync(IFormFile file);
+    Task<string> UploadAsync(IFormFile file, Guid id);
     Task DeleteAsync(string key);
-    Task<string> GeneratePresignedUrlAsync(string key);
+    string GeneratePresignedUrl(string key);
 }

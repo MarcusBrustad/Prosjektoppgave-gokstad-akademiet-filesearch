@@ -1,22 +1,43 @@
-﻿using Amazon.S3;
+﻿using System.Net.Mime;
+using Amazon.S3;
+using Amazon.S3.Model;
 using FileSearch.Api.Repository.Interfaces;
 
 namespace FileSearch.Api.Repository;
 
-public class S3Repository(AmazonS3Client getRequiredService, string bucketName) : IS3Repository
+public class S3Repository(AmazonS3Client client, string bucketName) : IS3Repository
 {
-    public async Task<string> UploadAsync(IFormFile file)
+    public async Task<string> UploadAsync(IFormFile file, Guid id)
     {
-        throw new NotImplementedException();
+        var key = id.ToString();
+
+        var request = new PutObjectRequest
+        {
+            BucketName = bucketName,
+            Key = key,
+            InputStream = file.OpenReadStream(),
+            ContentType = file.ContentType
+        };
+
+        await client.PutObjectAsync(request);
+
+        return key;
     }
 
     public async Task DeleteAsync(string key)
     {
-        throw new NotImplementedException();
+        await client.DeleteObjectAsync(bucketName, key);
     }
 
-    public async Task<string> GeneratePresignedUrlAsync(string key)
+    public string GeneratePresignedUrl(string key)
     {
-        throw new NotImplementedException();
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = bucketName,
+            Key = key,
+            Expires = DateTime.UtcNow.AddHours(1),
+            Verb = HttpVerb.GET
+        };
+        return client.GetPreSignedURL(request); 
     }
 }
