@@ -41,7 +41,7 @@ public class FileProcessingService(
         {
             var deleted = await DeleteFullFile(hashedContent, null);
             if (!deleted)
-                logger.LogError("Rollback failed after title creation failure for hash {ContentHash}", contentHash);
+                logger.LogError("Rollback failed after title creation failure for hash {ContentHash}", hashedContent.Id);
             return deleted ? AppErrors.FileProcessingFailed : AppErrors.RollbackFailed;
         }
 
@@ -53,7 +53,7 @@ public class FileProcessingService(
         {
             var deleted = await DeleteFullFile(hashedContent, title);
             if (!deleted)
-                logger.LogError("Rollback failed after indexing failure for hash {ContentHash} - system may be in inconsistent state", contentHash);
+                logger.LogError("Rollback failed after indexing failure for hash {ContentHash} - system may be in inconsistent state", hashedContent.Id);
             return deleted ? AppErrors.IndexFailed : AppErrors.RollbackFailed;
         }
         
@@ -78,7 +78,7 @@ public class FileProcessingService(
         {
             var deleted = await DeleteTitlesWhereAdded(addedTitle);
             if (!deleted)
-                logger.LogError("Rollback failed after indexing failure for title {TitleName}", addedTitle.TitleName);
+                logger.LogError("Rollback failed after indexing failure for title {TitleName}", addedTitle.Id);
             return deleted ? AppErrors.IndexFailed : AppErrors.RollbackFailed;
         }
         return FileProcessedDto.FromTitle(addedTitle);
