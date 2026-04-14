@@ -1,9 +1,9 @@
-﻿using FileSearch.Api.Database;
-using FileSearch.Api.Models;
-using FileSearch.Api.Repository;
+﻿using FileSearch.Core.Database;
+using FileSearch.Core.Models;
+using FileSearch.Core.Repository;
 using Microsoft.EntityFrameworkCore;
 
-namespace FileSearch.Tests;
+namespace FileSearch.Tests.UnitTests.Repositories;
 
 public class HashedContentTests
 {
