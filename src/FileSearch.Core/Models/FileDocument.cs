@@ -6,13 +6,13 @@ public class FileDocument
 {
     
     public Guid Id { get; set; } 
-    public string FilePath { get; init; } = string.Empty;
+    public string FilePath { get; init; } 
     
-    [JsonPropertyName("titles")] public List<string> Titles { get; set; } = [];
-    [JsonPropertyName("innhold")] public string Content { get; set; } = string.Empty;
-    [JsonPropertyName("content_hash")] public string ContentHash { get; set; } = string.Empty;
+    [JsonPropertyName("titles")] public List<string> Titles { get; set; } 
+    [JsonPropertyName("innhold")] public string Content { get; set; }
+    [JsonPropertyName("content_hash")] public string ContentHash { get; set; } 
     public DateOnly UploadedAt { get; set; } 
-    public string? S3Key { get; set; } = string.Empty;
+    public string? S3Key { get; set; } 
 
     private FileDocument(List<string> titles,
         string filePath,

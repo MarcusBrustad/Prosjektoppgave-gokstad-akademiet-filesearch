@@ -3,8 +3,8 @@
 public record HashedContent : IEntity
 {
     public Guid Id { get; init; }
-    public string ContentHash { get; init; } =  string.Empty;
-    public string BucketPath { get; init; } = string.Empty;
+    public string ContentHash { get; init; }
+    public string BucketPath { get; init; } 
     
     public ICollection<Title> Titles { get; set; } = new HashSet<Title>();
 
