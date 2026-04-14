@@ -1,4 +1,4 @@
-﻿using Amazon.S3;
+using Amazon.S3;
 using Amazon.S3.Model;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
