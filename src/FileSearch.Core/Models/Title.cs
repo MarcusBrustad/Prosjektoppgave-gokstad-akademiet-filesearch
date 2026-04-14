@@ -3,7 +3,7 @@
 public record Title : IEntity
 {
     public Guid  Id { get; init; }
-    public string TitleName { get; init; } = string.Empty;
+    public string TitleName { get; init; }
     public DateOnly DateCreated { get; init; }
     
     

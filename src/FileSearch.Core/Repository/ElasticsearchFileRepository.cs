@@ -69,6 +69,24 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         );
 
         if (!response.IsValidResponse)
-            throw new Exception("Update failed");
+            throw new Exception($"Update failed: {response.DebugInformation}");
+    }
+
+    public async Task DeleteTitleAsync(string title)
+    {
+        var response = await es.UpdateByQueryAsync<FileDocument>(u => u
+            .Query(q => q
+                .Term(t => t
+                    .Field("titles.raw").Value(title))
+            )
+            .Script(s => s
+                .Source(
+                    "if (ctx._source.titles != null) {ctx._source.titles.removeIf(item -> item == params.target);}")
+                .Params(p => p.Add("target", title))
+            )
+        );
+        
+        if (!response.IsValidResponse)
+            throw new Exception($"Delete failed: {response.DebugInformation}");
     }
 }
