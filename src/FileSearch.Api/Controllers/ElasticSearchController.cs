@@ -1,5 +1,6 @@
-﻿using FileSearch.Api.Errors;
-using FileSearch.Api.Services;
+﻿using FileSearch.Core.Errors;
+using FileSearch.Core.Services;
+using FileSearch.Core.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FileSearch.Api.Controllers;
@@ -17,8 +18,9 @@ public class ElasticSearchController(
     {
         if (file.Length == 0)
             return HandleFailure(AppErrors.InvalidFile);
+        FileData fileContent = FileData.Create(file.FileName, file.OpenReadStream(), file.ContentType);
         
-        var result = await processingService.ProcessIncomingFileAsync(file);
+        var result = await processingService.ProcessIncomingFileAsync(fileContent);
         return result.IsSuccess
             ? Ok(result.Value)
             : HandleFailure(result);

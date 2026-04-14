@@ -1,4 +1,4 @@
-﻿using FileSearch.Api.Errors;
+﻿using FileSearch.Core.Errors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FileSearch.Api.Controllers;
