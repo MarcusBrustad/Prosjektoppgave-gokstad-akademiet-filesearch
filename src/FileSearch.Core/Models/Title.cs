@@ -10,12 +10,12 @@ public record Title : IEntity
     public Guid HashedContentId { get; init; }
     public HashedContent? HashedContent { get; set; }
 
-    private Title(string titleName, Guid contentId)
+    private Title(string titleName, Guid hashedContentId)
     {
         Id = Guid.NewGuid();
         TitleName = titleName;
         DateCreated = DateOnly.FromDateTime(DateTime.Now);
-        HashedContentId = contentId;
+        HashedContentId = hashedContentId;
     }
 
     public static Title Create(string titleName, Guid contentId) 
