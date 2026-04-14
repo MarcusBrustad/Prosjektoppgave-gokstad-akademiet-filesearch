@@ -12,4 +12,5 @@ public static class AppErrors
     public static Error InvalidFile { get; } = new(ErrorType.BadRequest, "Invalid file");
     public static Error NoFile { get;  } = new (ErrorType.BadRequest, "No file uploaded");
     public static Error FileProcessingFailed { get; } = new(ErrorType.BadRequest, "File processing failed");
+    public static Error RollbackFailed { get; } = new(ErrorType.InternalServerError, "Rollback failed");
 }
