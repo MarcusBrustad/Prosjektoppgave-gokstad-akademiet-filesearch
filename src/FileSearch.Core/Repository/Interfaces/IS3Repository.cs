@@ -1,8 +1,10 @@
-﻿namespace FileSearch.Api.Repository.Interfaces;
+﻿using FileSearch.Core.Models;
+
+namespace FileSearch.Core.Repository.Interfaces;
 
 public interface IS3Repository
 {
-    Task<string> UploadAsync(IFormFile file, Guid id);
+    Task<string> UploadAsync(FileData file, Guid id);
     Task DeleteAsync(string key);
     string GeneratePresignedUrl(string key);
 }

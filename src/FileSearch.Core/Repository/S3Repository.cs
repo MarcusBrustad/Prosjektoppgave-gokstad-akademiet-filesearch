@@ -1,13 +1,13 @@
-﻿using System.Net.Mime;
-using Amazon.S3;
+﻿using Amazon.S3;
 using Amazon.S3.Model;
-using FileSearch.Api.Repository.Interfaces;
+using FileSearch.Core.Models;
+using FileSearch.Core.Repository.Interfaces;
 
-namespace FileSearch.Api.Repository;
+namespace FileSearch.Core.Repository;
 
 public class S3Repository(AmazonS3Client client, string bucketName) : IS3Repository
 {
-    public async Task<string> UploadAsync(IFormFile file, Guid id)
+    public async Task<string> UploadAsync(FileData file, Guid id)
     {
         var key = id.ToString();
 
@@ -15,7 +15,7 @@ public class S3Repository(AmazonS3Client client, string bucketName) : IS3Reposit
         {
             BucketName = bucketName,
             Key = key,
-            InputStream = file.OpenReadStream(),
+            InputStream = file.ContentStream,
             ContentType = file.ContentType
         };
 
