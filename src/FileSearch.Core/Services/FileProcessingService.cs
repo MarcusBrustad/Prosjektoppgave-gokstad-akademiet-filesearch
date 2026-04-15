@@ -11,6 +11,7 @@ public class FileProcessingService(
     IHashedContentRepository hashedContentRepository,
     IElasticsearchFileRepository esRepository,
     ITitleRepository titleRepository,
+    IS3Repository s3Repository,
     ILogger<FileProcessingService> logger)
     : IFileProcessingService
 {
@@ -31,8 +32,10 @@ public class FileProcessingService(
     private async Task<Result<FileProcessedDto>> ProcessFullFile(FileData file, string contentHash)
     {
         var textContent = await GetContentString(file.ContentStream);
-        
-        var hashedContent = await AddHashedContentToDb(contentHash, "placeholder");
+
+        var hashId = Guid.NewGuid();
+        var s3Key = await s3Repository.UploadAsync(file, hashId);
+        var hashedContent = await AddHashedContentToDb(hashId, contentHash, s3Key);
         if (hashedContent is null)
             return AppErrors.FileProcessingFailed;
         
@@ -45,8 +48,9 @@ public class FileProcessingService(
             return deleted ? AppErrors.FileProcessingFailed : AppErrors.RollbackFailed;
         }
 
+
         var esFile = FileDocument.Create(
-            [title.TitleName], "placeholder", 
+            [title.TitleName], s3Key, 
             textContent, contentHash, null);
         var indexed = await AddFileToIndex(esFile);
         if (indexed is null)
@@ -92,9 +96,9 @@ public class FileProcessingService(
     }
     
 
-    private async Task<HashedContent?> AddHashedContentToDb(string contentHash, string bucketPath)
+    private async Task<HashedContent?> AddHashedContentToDb(Guid id, string contentHash, string bucketPath)
     {
-        var hashedContentData = HashedContent.Create(contentHash, bucketPath);
+        var hashedContentData = HashedContent.Create(id, contentHash, bucketPath);
         return await hashedContentRepository.CreateAsync(hashedContentData);
     }
     
@@ -125,7 +129,6 @@ public class FileProcessingService(
         {
             await titleRepository.DeleteAsync(title);
             await esRepository.DeleteTitleAsync(title.TitleName);
-            //TODO: Delete from bucket
             return true;
         }
         catch (Exception)
@@ -142,9 +145,10 @@ public class FileProcessingService(
                 await titleRepository.DeleteAsync(title);
 
             if (hashedContent is not null)
+            {
                 await hashedContentRepository.DeleteAsync(hashedContent);
-
-            //TODO: Delete from bucket when finished implementing
+                await s3Repository.DeleteAsync(hashedContent.Id.ToString());
+            }
             return true;
         }
         catch (Exception)
