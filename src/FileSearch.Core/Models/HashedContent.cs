@@ -14,6 +14,11 @@ public record HashedContent : IEntity
         ContentHash = contentHash;
         BucketPath = bucketPath;
     }
+
+    public static HashedContent Create(string contentHash, string bucketPath)
+        => new(contentHash, bucketPath);
+
+    public HashedContent UpdateBucketPath(string bucketPath) => this with { BucketPath = bucketPath };
     
     public static HashedContent Create(string contentHash, string bucketPath) 
         => new (Guid.NewGuid(), contentHash, bucketPath);
