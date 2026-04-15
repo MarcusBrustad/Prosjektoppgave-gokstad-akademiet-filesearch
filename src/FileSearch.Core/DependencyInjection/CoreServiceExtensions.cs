@@ -62,12 +62,15 @@ public static class CoreServiceExtensions
             configureOptions(options);
             
             var credentials = new BasicAWSCredentials(options.AccessKey, options.SecretKey);
+            var bucketName = options.BucketName;
             var config = new AmazonS3Config
             {
                 RegionEndpoint = RegionEndpoint.GetBySystemName(options.Region)
             };
 
             services.AddSingleton<IAmazonS3>(new AmazonS3Client(credentials, config));
+            services.AddScoped<IS3Repository>(sp =>
+                new S3Repository(sp.GetRequiredService<AmazonS3Client>(), bucketName));
             
             return services;
         }
