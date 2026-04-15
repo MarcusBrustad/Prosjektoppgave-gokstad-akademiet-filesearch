@@ -8,14 +8,16 @@ public record HashedContent : IEntity
     
     public ICollection<Title> Titles { get; set; } = new HashSet<Title>();
 
-    private HashedContent(string contentHash, string bucketPath)
+    private HashedContent(Guid id, string contentHash, string bucketPath)
     {
-        Id = Guid.NewGuid();
+        Id = id;
         ContentHash = contentHash;
         BucketPath = bucketPath;
     }
     
     public static HashedContent Create(string contentHash, string bucketPath) 
-        => new (contentHash, bucketPath);
-    
+        => new (Guid.NewGuid(), contentHash, bucketPath);
+
+    public static HashedContent Create(Guid id, string contentHash, string bucketPath)
+        => new(id, contentHash, bucketPath);
 }
