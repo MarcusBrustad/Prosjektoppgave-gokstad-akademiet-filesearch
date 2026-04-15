@@ -101,6 +101,17 @@ public class HashedContentTests
     [Fact]
     public async Task UpdateAsync_EntityExists()
     {
-        throw new NotImplementedException();
+        // Arrange
+        var content = HashedContent.Create("abc123", "path/tofile");
+        await _repository.CreateAsync(content);
+        
+        // Act
+        var updated = content.UpdateBucketPath("path/tonewfile");
+        var result = await _repository.UpdateAsync(updated);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(updated, result);
+        Assert.Equal("path/tonewfile", result.BucketPath);
     }
 }
