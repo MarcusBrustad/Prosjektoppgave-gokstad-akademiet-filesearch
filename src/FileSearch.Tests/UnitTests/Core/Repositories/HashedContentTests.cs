@@ -63,4 +63,44 @@ public class HashedContentTests
         // Assert
         Assert.Null(result);
     }
+
+
+    [Fact]
+    public async Task GetAllAsync_EntitiesExists()
+    {
+        // Arrange
+        var content1 = HashedContent.Create("abc123", "path/tofile");
+        await _repository.CreateAsync(content1);
+        
+        var content2 = HashedContent.Create("abc124", "path/tofile2");
+        await _repository.CreateAsync(content2);
+        
+        // Act
+        var result = await _repository.GetAllAsync();
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Count());
+    }
+
+
+    [Fact]
+    public async Task GetAllAsync_EntitiesDoesNotExist()
+    {
+        // Arrange
+        
+        // Act
+        var result = await _repository.GetAllAsync();
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Empty(result);
+    }
+
+
+    [Fact]
+    public async Task UpdateAsync_EntityExists()
+    {
+        throw new NotImplementedException();
+    }
 }
