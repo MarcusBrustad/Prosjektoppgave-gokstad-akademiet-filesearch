@@ -112,4 +112,51 @@ public class HashedContentTests
         Assert.Equal(updated, result);
         Assert.Equal("path/tonewfile", result.BucketPath);
     }
+
+
+    [Fact]
+    public async Task DeleteAsync_EntityDeleted()
+    {
+        // Arrange
+        var content = HashedContent.Create("abc123", "path/tofile");
+        await _repository.CreateAsync(content);
+
+        // Act
+        var result = await _repository.DeleteAsync(content);
+        var exists = await _repository.GetByIdAsync(content.Id);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Null(exists);
+        Assert.Equal(content, result);
+    }
+
+
+    [Fact]
+    public async Task GetHashedContentByHash_EntityExists()
+    {
+        // Arrange
+        var content = HashedContent.Create("abc123", "path/tofile");
+        await _repository.CreateAsync(content);
+
+        // Act
+        var result = await _repository.GetHashedContentByHash("abc123");
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(content, result);
+    }
+
+
+    [Fact]
+    public async Task GetHashedContentByHash_EntityDoesNotExists()
+    {
+        
+        // Act
+        var result = await _repository.GetHashedContentByHash("abc123");
+
+        // Assert
+        Assert.Null(result);
+    }
+
 }
