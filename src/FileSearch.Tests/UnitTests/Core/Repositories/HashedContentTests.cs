@@ -87,8 +87,6 @@ public class HashedContentTests
     [Fact]
     public async Task GetAllAsync_EntitiesDoesNotExist()
     {
-        // Arrange
-        
         // Act
         var result = await _repository.GetAllAsync();
 
