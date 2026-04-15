@@ -9,3 +9,5 @@
         - hvis ja: skal ikke laste opp til S3, men sjekkes opp mot metadata som tittel, hvis tittel skal tittel lagres i index
         - hvis nei: laste opp til S3 og hashen indexeres
 - Refaktorisere ES-REPO service til å ikke bruke result pattern, heller håndtere det i service-laget
+- Sett opp brukere hvor man kan se egne filer, favoritter, organisere mapper/grupperinger
+- Sette opp boosting på egne filer, kanskje en checkbox for om man vil prioritere egne filer eller ikke
