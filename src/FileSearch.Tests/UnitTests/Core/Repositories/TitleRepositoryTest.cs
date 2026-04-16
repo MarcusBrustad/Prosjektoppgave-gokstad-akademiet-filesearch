@@ -26,7 +26,7 @@ public class TitleRepositoryTest
     public async Task CreateAsync_EntityPersists()
     {
         // Arrange
-        var content = HashedContent.Create("abc123", "path/tofile");
+        var content = HashedContent.Create("abc123");
         var title = Title.Create("tofile", content.Id);
         await _hashedContentRepository.CreateAsync(content);
 
@@ -43,7 +43,7 @@ public class TitleRepositoryTest
     public async Task GetTitlesLinkedToContentAsync_BothExist()
     {
         // Arrange
-        var content = HashedContent.Create("abc123", "path/tofile");
+        var content = HashedContent.Create("abc123");
         var title = Title.Create("tofile", content.Id);
         await _hashedContentRepository.CreateAsync(content);
         await _repo.CreateAsync(title);
@@ -61,7 +61,7 @@ public class TitleRepositoryTest
     public async Task GetTitlesLinkedToContentAsync_NoTitleExist()
     {
         // Arrange
-        var content = HashedContent.Create("abc123", "path/tofile");
+        var content = HashedContent.Create("abc123");
         await _hashedContentRepository.CreateAsync(content);
 
         // Act
