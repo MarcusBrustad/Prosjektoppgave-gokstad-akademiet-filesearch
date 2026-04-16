@@ -50,7 +50,7 @@ public class FileProcessingService(
         var title = await AddTitleToDb(file.FileName, hashedContent.Id);
         if (title is null)
         {
-            var deleted = await DeleteFullFile(hashedContent, null);
+            var deleted = await DeleteFullFile(hashedContent, null, null);
             if (!deleted)
                 logger.LogError("Rollback failed after title creation failure for hash {ContentHash}", hashedContent.Id);
             return deleted ? AppErrors.FileProcessingFailed : AppErrors.RollbackFailed;
@@ -153,7 +153,8 @@ public class FileProcessingService(
         }
     }
 
-    private async Task<bool> DeleteFullFile(HashedContent? hashedContent, Title? title)
+    private async Task<bool> DeleteFullFile(HashedContent? hashedContent = null, Title? title = null,
+        string? s3Key = null)
     {
         try
         {
@@ -163,7 +164,8 @@ public class FileProcessingService(
             if (hashedContent is not null)
             {
                 await hashedContentRepository.DeleteAsync(hashedContent);
-                await s3Repository.DeleteAsync(hashedContent.Id.ToString());
+                if (s3Key is not null)
+                    await s3Repository.DeleteAsync(s3Key);
             }
             return true;
         }
