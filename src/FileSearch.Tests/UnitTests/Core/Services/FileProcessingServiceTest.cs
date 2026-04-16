@@ -54,7 +54,8 @@ public class FileProcessingServiceTest
 
     private FileDocument CreateFileDocument(List<string>? titles = null, string? content = null, string? contentHash = null, string? s3Key = null) =>
         FileDocument.Create(titles ?? [], content ?? "content", contentHash ?? "content", s3Key ?? "key");
-
+    
+    // ----- Unhappy path TitleOnly -----
     [Fact]
     public async Task ProcessIncomingFileAsync_OnlyTitleDuplicateFile()
     {
@@ -150,4 +151,6 @@ public class FileProcessingServiceTest
         Assert.NotNull(result);
         Assert.Equal(AppErrors.RollbackFailed, result.Error);
     }
+    
+    // ----- Unhappy path Fullfile -----
 }
