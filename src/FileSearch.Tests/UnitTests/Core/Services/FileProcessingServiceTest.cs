@@ -157,6 +157,64 @@ public class FileProcessingServiceTest
     [Fact]
     public async Task ProcessIncomingFileAsync_FullFileFailedToAddContentDb()
     {
+        // Arrange
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ThrowsAsync(new Exception("Database connection failed"));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+    }
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddTitleDbRollbackIsFine()
+    {
+        // Arrange
+        var content = CreateHashedContent();
         
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ThrowsAsync(new Exception("Database connection failed"));
+        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+    }
+
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddTitleDbRollbackFails()
+    {
+        // Arrange
+        var content = CreateHashedContent();
+        var title = CreateTitle();
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ThrowsAsync(new Exception("Database connection failed"));
+        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()))
+            .ThrowsAsync(new Exception("failed rollback"));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.RollbackFailed, result.Error);
     }
 }
