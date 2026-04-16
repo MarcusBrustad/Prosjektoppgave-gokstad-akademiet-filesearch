@@ -18,6 +18,7 @@ public class FileProcessingService(
     public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(FileData file)
     {
         var contentHash = await HashContent(file.ContentStream);
+        //TODO: Add hash validation
         
         var existingContent = await hashedContentRepository.GetHashedContentByHash(contentHash);
         if (existingContent is not null)
