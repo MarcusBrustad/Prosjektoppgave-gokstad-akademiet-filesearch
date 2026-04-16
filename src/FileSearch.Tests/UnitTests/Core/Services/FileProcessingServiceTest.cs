@@ -56,7 +56,7 @@ public class FileProcessingServiceTest
         FileDocument.Create(titles ?? [], content ?? "content", contentHash ?? "content", s3Key ?? "key");
 
     [Fact]
-    public async Task ProcessIncomingFileAsync_DuplicateFile()
+    public async Task ProcessIncomingFileAsync_OnlyTitleDuplicateFile()
     {
         // Arrange
         
@@ -77,7 +77,7 @@ public class FileProcessingServiceTest
     }
 
     [Fact]
-    public async Task ProcessIncomingFileAsync_FailsToCreateTitle()
+    public async Task ProcessIncomingFileAsync_OnlyTitleFailsToAddTitleDb()
     {
         // Arrange
         var existingContent = CreateHashedContent();
@@ -95,6 +95,28 @@ public class FileProcessingServiceTest
 
         // Assert
         Assert.NotNull(result);
-        Assert.Throws(Exception, result);
+        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+    }
+
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_OnlyTitleFailsToAddTitleIndex()
+    {
+        // Arrange
+        var existingContent = CreateHashedContent();
+        var title = CreateTitle(existingContent.Id);
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync(existingContent);
+        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+            .ReturnsAsync([]);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()))
+            .ReturnsAsync(true);
+
+        // Act
+
+        // Assert
     }
 }
