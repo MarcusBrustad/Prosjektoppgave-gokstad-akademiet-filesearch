@@ -7,7 +7,6 @@ namespace FileSearch.Tests.UnitTests.Core.Repositories;
 
 public class HashedContentRepositoryTests
 {
-    private readonly FilesearchDbContext _dbContext;
     private readonly HashedContentRepository _repo;
 
     public HashedContentRepositoryTests()
@@ -15,8 +14,8 @@ public class HashedContentRepositoryTests
         var options = new DbContextOptionsBuilder<FilesearchDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
-        _dbContext = new FilesearchDbContext(options);
-        _repo = new HashedContentRepository(_dbContext);
+        var dbContext = new FilesearchDbContext(options);
+        _repo = new HashedContentRepository(dbContext);
     }
 
     [Fact]

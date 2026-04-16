@@ -7,7 +7,6 @@ namespace FileSearch.Tests.UnitTests.Core.Repositories;
 
 public class TitleRepositoryTest
 {
-    private readonly FilesearchDbContext _dbContext;
     private readonly TitleRepository _repo;
     private readonly HashedContentRepository _hashedContentRepository;
 
@@ -16,9 +15,9 @@ public class TitleRepositoryTest
         var options = new DbContextOptionsBuilder<FilesearchDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
-        _dbContext = new FilesearchDbContext(options);
-        _repo = new TitleRepository(_dbContext);
-        _hashedContentRepository = new HashedContentRepository(_dbContext);
+        var dbContext = new FilesearchDbContext(options);
+        _repo = new TitleRepository(dbContext);
+        _hashedContentRepository = new HashedContentRepository(dbContext);
     }
 
 
