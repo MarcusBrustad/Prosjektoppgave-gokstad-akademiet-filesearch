@@ -81,7 +81,6 @@ public class FileProcessingServiceTest
     {
         // Arrange
         var existingContent = CreateHashedContent();
-        var title =  CreateTitle(contentId: existingContent.Id);
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
             .ReturnsAsync(existingContent);
@@ -105,7 +104,6 @@ public class FileProcessingServiceTest
         // Arrange
         var existingContent = CreateHashedContent();
         var title = CreateTitle(existingContent.Id);
-        var fileDocument = CreateFileDocument(titles: [title.TitleName]);
         
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
