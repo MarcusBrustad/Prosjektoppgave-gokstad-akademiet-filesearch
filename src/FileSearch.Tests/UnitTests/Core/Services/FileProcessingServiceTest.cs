@@ -153,4 +153,10 @@ public class FileProcessingServiceTest
     }
     
     // ----- Unhappy path Fullfile -----
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddContentDb()
+    {
+        
+    }
 }
