@@ -1,4 +1,5 @@
-﻿using FileSearch.Core.Models;
+﻿using FileSearch.Core.Errors;
+using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services;
 using Microsoft.Extensions.Logging;
@@ -14,6 +15,7 @@ public class FileProcessingServiceTest
     private readonly Mock<IS3Repository> _s3Repo;
     private readonly Mock<ILogger<FileProcessingService>> _logger;
     private readonly FileProcessingService _sut;
+    private readonly FileData _defaultFile;
 
 
     public FileProcessingServiceTest()
@@ -23,27 +25,76 @@ public class FileProcessingServiceTest
         _titleRepo = new Mock<ITitleRepository>();
         _s3Repo = new Mock<IS3Repository>();
         _logger = new Mock<ILogger<FileProcessingService>>();
+        
         _sut = CreateService();
+        _defaultFile = CreateFileData();
     }
     
-    private FileProcessingService CreateService() => new FileProcessingService(
+    // --- Service setup ---
+
+    private FileProcessingService CreateService() => new(
         _hashedContentRepo.Object,
         _esRepo.Object,
         _titleRepo.Object,
         _s3Repo.Object,
         _logger.Object);
 
-    private HashedContent CreateHashedContent(string? content) => HashedContent.Create(content ?? "content");
-    private Title CreateTitle(Guid contentId, string? fileName) => Title.Create(fileName ?? "title", contentId);
-    private FileDocument CreateFile(List<string>? titles, )
+    // --- Test data ---
+
+    private FileData CreateFileData(string? fileName = null, Stream? contentStream = null, string? contentType = null) =>
+        FileData.Create(fileName ?? "testfile.txt", contentStream ?? CreateStream(), contentType ?? "text/plain");
+
+    private MemoryStream CreateStream(string? content = null) =>
+        new(System.Text.Encoding.UTF8.GetBytes(content ?? "content"));
+
+    private HashedContent CreateHashedContent(string? content = null) => HashedContent.Create(content ?? "content");
+
+    private Title CreateTitle(Guid? contentId = null, string? fileName = null) =>
+        Title.Create(fileName ?? _defaultFile.FileName, contentId ?? Guid.NewGuid());
+
+    private FileDocument CreateFileDocument(List<string>? titles = null, string? content = null, string? contentHash = null, string? s3Key = null) =>
+        FileDocument.Create(titles ?? [], content ?? "content", contentHash ?? "content", s3Key ?? "key");
+
     [Fact]
     public async Task ProcessIncomingFileAsync_DuplicateFile()
     {
         // Arrange
         
-
+        var existingContent = CreateHashedContent();
+        var existingTitle = CreateTitle(contentId: existingContent.Id);
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync(existingContent);
+        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+            .ReturnsAsync([existingTitle]);
+        
         // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
 
         // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.DuplicateFile, result.Error);
+    }
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FailsToCreateTitle()
+    {
+        // Arrange
+        var existingContent = CreateHashedContent();
+        var title =  CreateTitle(contentId: existingContent.Id);
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync(existingContent);
+        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+            .ReturnsAsync([]);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ThrowsAsync(new Exception("Database connection failed"));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Throws(Exception, result);
     }
 }
