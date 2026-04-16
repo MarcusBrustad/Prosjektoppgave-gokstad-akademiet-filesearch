@@ -105,6 +105,8 @@ public class FileProcessingServiceTest
         // Arrange
         var existingContent = CreateHashedContent();
         var title = CreateTitle(existingContent.Id);
+        var fileDocument = CreateFileDocument(titles: [title.TitleName]);
+        
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
             .ReturnsAsync(existingContent);
@@ -112,11 +114,42 @@ public class FileProcessingServiceTest
             .ReturnsAsync([]);
         _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
             .ReturnsAsync(title);
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()))
-            .ReturnsAsync(true);
+        _esRepo.Setup(r => r.AddTitleAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .ThrowsAsync(new Exception("Failed to index file"));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
 
         // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
 
         // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.IndexFailed, result.Error);
+    }
+    
+    [Fact]
+    public async Task ProcessIncomingFileAsync_OnlyTitleRollbackFails()
+    {
+        // Arrange
+        var existingContent = CreateHashedContent();
+        var title = CreateTitle(existingContent.Id);
+        
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync(existingContent);
+        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+            .ReturnsAsync([]);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _esRepo.Setup(r => r.AddTitleAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .ThrowsAsync(new Exception("Failed to index file"));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()))
+            .ThrowsAsync(new Exception("failed rollback"));
+        
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.RollbackFailed, result.Error);
     }
 }
