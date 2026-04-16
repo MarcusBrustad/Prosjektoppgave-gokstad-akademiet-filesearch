@@ -44,9 +44,7 @@ public class FileProcessingService(
         var textContent = await GetContentString(file.ContentStream);
         
         var hashedContent = await AddHashedContentToDb(contentHash);
-        if (hashedContent is null)
-            return AppErrors.FileProcessingFailed;
-
+        
         var s3Key = await s3Repository.UploadAsync(file, hashedContent.Id);
         
         var title = await AddTitleToDb(file.FileName, hashedContent.Id);
@@ -101,12 +99,20 @@ public class FileProcessingService(
 
     private async Task<Title?> AddTitleToDb(string fileName, Guid hashedContentId)
     {
-        var titleData = Title.Create(fileName, hashedContentId);
-        return await titleRepository.CreateAsync(titleData);
+        try
+        {
+            var titleData = Title.Create(fileName, hashedContentId);
+            return await titleRepository.CreateAsync(titleData);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing file {FileName}", fileName);
+            return null;
+        }
     }
     
 
-    private async Task<HashedContent?> AddHashedContentToDb(string contentHash)
+    private async Task<HashedContent> AddHashedContentToDb(string contentHash)
     {
         var hashedContentData = HashedContent.Create(contentHash);
         return await hashedContentRepository.CreateAsync(hashedContentData);
