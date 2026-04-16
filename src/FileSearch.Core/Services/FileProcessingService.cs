@@ -17,16 +17,25 @@ public class FileProcessingService(
 {
     public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(FileData file)
     {
-        var contentHash = await HashContent(file.ContentStream);
-        //TODO: Add hash validation
-        
-        var existingContent = await hashedContentRepository.GetHashedContentByHash(contentHash);
-        if (existingContent is not null)
+        try
         {
-            return await ProcessOnlyTitle(existingContent, file);
-        }
+            var contentHash = await HashContent(file.ContentStream);
+            //TODO: Add hash validation
 
-        return await ProcessFullFile(file, contentHash);
+            var existingContent = await hashedContentRepository.GetHashedContentByHash(contentHash);
+            if (existingContent is not null)
+            {
+                return await ProcessOnlyTitle(existingContent, file);
+            }
+
+            return await ProcessFullFile(file, contentHash);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing file {File}", file.FileName);
+            return AppErrors.FileProcessingFailed;
+        }
+        
     }
 
 
