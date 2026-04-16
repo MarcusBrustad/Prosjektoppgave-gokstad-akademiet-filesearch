@@ -51,8 +51,8 @@ public class FileProcessingService(
 
 
         var esFile = FileDocument.Create(
-            [title.TitleName], s3Key, 
-            textContent, contentHash, null);
+            [title.TitleName], 
+            textContent, contentHash, hashedContent.Id.ToString());
         var indexed = await AddFileToIndex(esFile);
         if (indexed is null)
         {
