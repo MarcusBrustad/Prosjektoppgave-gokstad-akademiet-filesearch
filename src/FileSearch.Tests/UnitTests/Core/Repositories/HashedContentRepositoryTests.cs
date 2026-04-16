@@ -93,25 +93,7 @@ public class HashedContentRepositoryTests
         Assert.NotNull(result);
         Assert.Empty(result);
     }
-
-
-    // [Fact]
-    // public async Task UpdateAsync_EntityExists()
-    // {
-    //     // Arrange
-    //     var content = HashedContent.Create("abc123");
-    //     await _repo.CreateAsync(content);
-    //     
-    //     // Act
-    //     var updated = content.UpdateBucketPath("path/tonewfile");
-    //     var result = await _repo.UpdateAsync(updated);
-    //
-    //     // Assert
-    //     Assert.NotNull(result);
-    //     Assert.Equal(updated, result);
-    //     Assert.Equal("path/tonewfile", result.BucketPath);
-    // }
-
+    
 
     [Fact]
     public async Task DeleteAsync_EntityDeleted()
