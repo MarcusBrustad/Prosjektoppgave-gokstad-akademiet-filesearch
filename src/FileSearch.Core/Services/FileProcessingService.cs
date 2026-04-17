@@ -148,7 +148,6 @@ public class FileProcessingService(
         try
         {
             await titleRepository.DeleteAsync(title);
-            await esRepository.DeleteTitleAsync(title.TitleName);
             return true;
         }
         catch (Exception ex)
