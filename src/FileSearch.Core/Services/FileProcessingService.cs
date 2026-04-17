@@ -43,15 +43,14 @@ public class FileProcessingService(
         var textContent = await GetContentString(file.ContentStream);
         var hashedContent = await AddHashedContentToDb(contentHash);
         
-        var s3Key = await AddFileToBucket(file, hashedContent.Id);
-        if (s3Key is null)
-            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.FileProcessingFailed);
-        
         var title = await AddTitleToDb(fileName, hashedContent.Id);
         if (title is null)
-            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.FileProcessingFailed, s3Key: s3Key);
-
-
+            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.FileProcessingFailed);
+        
+        var s3Key = await AddFileToBucket(file, hashedContent.Id);
+        if (s3Key is null)
+            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.FileProcessingFailed, title);
+        
         var esFile = FileDocument.Create([fileName], textContent, contentHash, hashedContent.Id.ToString());
         var indexed = await AddFileToIndex(esFile);
         if (indexed is null)
