@@ -103,13 +103,11 @@ public class HashedContentRepositoryTests
         await _repo.CreateAsync(content);
 
         // Act
-        var result = await _repo.DeleteAsync(content);
+        await _repo.DeleteAsync(content);
         var exists = await _repo.GetByIdAsync(content.Id);
 
         // Assert
-        Assert.NotNull(result);
         Assert.Null(exists);
-        Assert.Equal(content, result);
     }
 
 

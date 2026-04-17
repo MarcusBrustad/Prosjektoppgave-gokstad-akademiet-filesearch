@@ -42,11 +42,10 @@ public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRe
         return entity;
     }
 
-    public virtual async Task<T> DeleteAsync(T entity)
+    public virtual async Task DeleteAsync(T entity)
     {
         DbContext.Remove(entity);
         await DbContext.SaveChangesAsync();
-        return entity;
     }
     
 }

@@ -6,8 +6,6 @@ public class FileDocument
 {
     
     public Guid Id { get; set; } 
-    public string FilePath { get; init; } 
-    
     [JsonPropertyName("titles")] public List<string> Titles { get; set; } 
     [JsonPropertyName("innhold")] public string Content { get; set; }
     [JsonPropertyName("content_hash")] public string ContentHash { get; set; } 
@@ -15,13 +13,11 @@ public class FileDocument
     public string? S3Key { get; set; } 
 
     private FileDocument(List<string> titles,
-        string filePath,
         string content,
         string contentHash,
         string? s3Key)
     {
         Id = Guid.NewGuid();
-        FilePath = filePath;
         Content = content;
         ContentHash = contentHash;
         S3Key = s3Key;
@@ -30,11 +26,10 @@ public class FileDocument
     }
 
     public static FileDocument Create(List<string> titles,
-        string filePath,
         string content,
         string contentHash,
         string? s3Key) 
-            => new(titles, filePath, content, contentHash, s3Key);
+            => new(titles, content, contentHash, s3Key);
         
     
 }
