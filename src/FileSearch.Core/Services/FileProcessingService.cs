@@ -20,7 +20,6 @@ public class FileProcessingService(
         try
         {
             var contentHash = await HashContent(file.ContentStream);
-            //TODO: Add hash validation
 
             var existingContent = await hashedContentRepository.GetHashedContentByHash(contentHash);
             if (existingContent is not null)
@@ -38,64 +37,45 @@ public class FileProcessingService(
         
     }
 
-
     private async Task<Result<FileProcessedDto>> ProcessFullFile(FileData file, string contentHash)
     {
+        var fileName = file.FileName;
         var textContent = await GetContentString(file.ContentStream);
-        
         var hashedContent = await AddHashedContentToDb(contentHash);
         
-        var s3Key = await s3Repository.UploadAsync(file, hashedContent.Id);
+        var s3Key = await AddFileToBucket(file, hashedContent.Id);
+        if (s3Key is null)
+            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.FileProcessingFailed);
         
-        var title = await AddTitleToDb(file.FileName, hashedContent.Id);
+        var title = await AddTitleToDb(fileName, hashedContent.Id);
         if (title is null)
-        {
-            var deleted = await DeleteFullFile(hashedContent, null, null);
-            if (!deleted)
-                logger.LogError("Rollback failed after title creation failure for hash {ContentHash}", hashedContent.Id);
-            return deleted ? AppErrors.FileProcessingFailed : AppErrors.RollbackFailed;
-        }
+            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.FileProcessingFailed, s3Key: s3Key);
 
 
-        var esFile = FileDocument.Create(
-            [title.TitleName], 
-            textContent, contentHash, hashedContent.Id.ToString());
+        var esFile = FileDocument.Create([fileName], textContent, contentHash, hashedContent.Id.ToString());
         var indexed = await AddFileToIndex(esFile);
         if (indexed is null)
-        {
-            var deleted = await DeleteFullFile(hashedContent, title);
-            if (!deleted)
-                logger.LogError("Rollback failed after indexing failure for hash {ContentHash} - system may be in inconsistent state", hashedContent.Id);
-            return deleted ? AppErrors.IndexFailed : AppErrors.RollbackFailed;
-        }
+            return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.IndexFailed, title, s3Key);
         
         return FileProcessedDto.FromTitle(title);
     }
     
-    
     private async Task<Result<FileProcessedDto>> ProcessOnlyTitle(HashedContent hashedContent, FileData file)
     {
-        // Add to db if unique
-        var linkedTitles = await titleRepository.
-            GetTitlesLinkedToContentAsync(hashedContent.Id);
+        var linkedTitles = await titleRepository.GetTitlesLinkedToContentAsync(hashedContent.Id);
         if (linkedTitles.Any(t => t.TitleName == file.FileName))
             return AppErrors.DuplicateFile;
+
         var addedTitle = await AddTitleToDb(file.FileName, hashedContent.Id);
         if (addedTitle is null)
             return AppErrors.FileProcessingFailed;
-        
-        // Add to index
+
         var titleAddedToIndex = await AddTitleToIndexedFile(hashedContent.ContentHash, addedTitle.TitleName);
         if (!titleAddedToIndex)
-        {
-            var deleted = await DeleteTitlesWhereAdded(addedTitle);
-            if (!deleted)
-                logger.LogError("Rollback failed after indexing failure for title {TitleName}", addedTitle.Id);
-            return deleted ? AppErrors.IndexFailed : AppErrors.RollbackFailed;
-        }
+            return await RollbackTitleAsync(addedTitle, AppErrors.IndexFailed);
+
         return FileProcessedDto.FromTitle(addedTitle);
     }
-    
 
     private async Task<Title?> AddTitleToDb(string fileName, Guid hashedContentId)
     {
@@ -110,14 +90,12 @@ public class FileProcessingService(
             return null;
         }
     }
-    
 
     private async Task<HashedContent> AddHashedContentToDb(string contentHash)
     {
         var hashedContentData = HashedContent.Create(contentHash);
         return await hashedContentRepository.CreateAsync(hashedContentData);
     }
-    
 
     private async Task<bool> AddTitleToIndexedFile(string contentHash, string titleName)
     {
@@ -126,18 +104,44 @@ public class FileProcessingService(
             await esRepository.AddTitleAsync(contentHash, titleName);
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            logger.LogError(ex, "Error adding title {TitleName} to index", titleName);
             return false;
         }
     }
-    
 
     private async Task<FileDocument?> AddFileToIndex(FileDocument file)
     {
-        return await esRepository.IndexFileAsync(file);
+        try
+        {
+            return await esRepository.IndexFileAsync(file);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error indexing file with content hash {ContentHash}", file.ContentHash);
+            return null;
+        }
     }
-    
+
+    private async Task<Result<FileProcessedDto>> RollbackFullFileAsync(
+        HashedContent hashedContent, string fileName, Result<FileProcessedDto> failureResult,
+        Title? title = null, string? s3Key = null)
+    {
+        var deleted = await DeleteFullFile(hashedContent, title, s3Key);
+        if (!deleted)
+            logger.LogError("Rollback failed for file {FileName}", fileName);
+        return deleted ? failureResult : AppErrors.RollbackFailed;
+    }
+
+    private async Task<Result<FileProcessedDto>> RollbackTitleAsync(
+        Title title, Result<FileProcessedDto> failureResult)
+    {
+        var deleted = await DeleteTitlesWhereAdded(title);
+        if (!deleted)
+            logger.LogError("Rollback failed for title {TitleName}", title.TitleName);
+        return deleted ? failureResult : AppErrors.RollbackFailed;
+    }
 
     private async Task<bool> DeleteTitlesWhereAdded(Title title)
     {
@@ -147,26 +151,25 @@ public class FileProcessingService(
             await esRepository.DeleteTitleAsync(title.TitleName);
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            logger.LogError(ex, "Error deleting title {TitleName}", title.TitleName);
             return false;
         }
     }
 
-    private async Task<bool> DeleteFullFile(HashedContent? hashedContent = null, Title? title = null,
-        string? s3Key = null)
+    private async Task<bool> DeleteFullFile(HashedContent hashedContent, Title? title = null, string? s3Key = null)
     {
         try
         {
             if (title is not null)
                 await titleRepository.DeleteAsync(title);
 
-            if (hashedContent is not null)
-            {
-                await hashedContentRepository.DeleteAsync(hashedContent);
-                if (s3Key is not null)
-                    await s3Repository.DeleteAsync(s3Key);
-            }
+            await hashedContentRepository.DeleteAsync(hashedContent);
+
+            if (s3Key is not null)
+                await s3Repository.DeleteAsync(s3Key);
+
             return true;
         }
         catch (Exception)
@@ -175,7 +178,19 @@ public class FileProcessingService(
         }
     }
     
-
+    private async Task<string?> AddFileToBucket(FileData file, Guid contentId)
+    {
+        try
+        {
+            return await s3Repository.UploadAsync(file, contentId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error uploading file {FileName} to bucket", file.FileName);
+            return null;
+        }
+    }
+    
     private async Task<string> HashContent(Stream stream)
     {
         using var sha256Hash = SHA256.Create();
@@ -183,8 +198,7 @@ public class FileProcessingService(
         var hashValue = await sha256Hash.ComputeHashAsync(stream);
         return Convert.ToHexString(hashValue);
     }
-
-
+    
     private async Task<string> GetContentString(Stream stream)
     {
         using var reader = new StreamReader(stream);
@@ -192,6 +206,4 @@ public class FileProcessingService(
         stream.Position = 0;
         return await reader.ReadToEndAsync();
     }
-    
-    
 }
