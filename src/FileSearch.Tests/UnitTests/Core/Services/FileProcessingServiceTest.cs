@@ -1,4 +1,5 @@
-﻿using FileSearch.Core.Errors;
+﻿using FileSearch.Core.DTOs;
+using FileSearch.Core.Errors;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services;
@@ -126,7 +127,7 @@ public class FileProcessingServiceTest
     }
     
     [Fact]
-    public async Task ProcessIncomingFileAsync_OnlyTitleRollbackFails()
+    public async Task ProcessIncomingFileAsync_OnlyTitleRollbackFailed()
     {
         // Arrange
         var existingContent = CreateHashedContent();
@@ -195,7 +196,60 @@ public class FileProcessingServiceTest
 
 
     [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddTitleDbRollbackFails()
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddTitleDbRollbackFailed()
+    {
+        // Arrange
+        var content = CreateHashedContent();
+        var title = CreateTitle();
+
+
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ThrowsAsync(new Exception("Database connection failed"));
+        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()))
+            .ThrowsAsync(new Exception("failed rollback"));
+
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.RollbackFailed, result.Error);
+    }
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToBucketRollbackIsFine()
+    {
+        // Arrange
+        var content = CreateHashedContent();
+        var s3Key = content.Id.ToString();
+        var title = CreateTitle();
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
+            .ThrowsAsync(new Exception("Failed to add file to bucket"));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
+        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+    }
+    
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToBucketRollbackFailed()
     {
         // Arrange
         var content = CreateHashedContent();
@@ -206,9 +260,12 @@ public class FileProcessingServiceTest
         _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
             .ReturnsAsync(content);
         _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
-            .ThrowsAsync(new Exception("Database connection failed"));
+            .ReturnsAsync(title);
+        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
+            .ThrowsAsync(new Exception("Failed to add file to bucket"));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
         _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()))
-            .ThrowsAsync(new Exception("failed rollback"));
+            .ThrowsAsync(new Exception("Failed to rollback"));
 
         // Act
         var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
@@ -216,5 +273,118 @@ public class FileProcessingServiceTest
         // Assert
         Assert.NotNull(result);
         Assert.Equal(AppErrors.RollbackFailed, result.Error);
+    }
+    
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToIndexRollbackIsFine()
+    {
+        // Arrange
+        var content = CreateHashedContent();
+        var s3Key = content.Id.ToString();
+        var title = CreateTitle();
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
+            .ReturnsAsync(s3Key);
+        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
+            .ThrowsAsync(new Exception("Failed to index file"));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
+        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
+        _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.IndexFailed, result.Error);
+    }
+    
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToIndexRollbackFailed()
+    {
+        // Arrange
+        var content = CreateHashedContent();
+        var s3Key = content.Id.ToString();
+        var title = CreateTitle();
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
+            .ReturnsAsync(s3Key);
+        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
+            .ThrowsAsync(new Exception("Failed to index file"));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
+        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
+        _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()))
+            .ThrowsAsync(new Exception("Failed to rollback bucket"));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(AppErrors.RollbackFailed, result.Error);
+    }
+
+    // ----- Happy Paths -----
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FullFileEverythingWorks()
+    {
+        // Arrange
+        var content = CreateHashedContent();
+        var s3Key = content.Id.ToString();
+        var title = CreateTitle();
+        var fileDocument = CreateFileDocument();
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync((HashedContent?)null);
+        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
+            .ReturnsAsync(content);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
+            .ReturnsAsync(s3Key);
+        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
+            .ReturnsAsync(fileDocument);
+        var dto = FileProcessedDto.FromTitle(title);
+        
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(dto.Id, result.Value.Id);
+    }
+    
+    [Fact]
+    public async Task ProcessIncomingFileAsync_OnlyTitleEverythingWorks()
+    {
+        // Arrange
+        var existingContent = CreateHashedContent();
+        var title = CreateTitle();
+        
+        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
+            .ReturnsAsync(existingContent);
+        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<Title>()))
+            .ReturnsAsync(title);
+        _esRepo.Setup(r => r.AddTitleAsync(It.IsAny<string>(), It.IsAny<string>()));
+        var dto = FileProcessedDto.FromTitle(title);
+        
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Equal(dto.Id, result.Value.Id);
     }
 }
