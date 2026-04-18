@@ -14,4 +14,5 @@ public static class AppErrors
     public static Error FileProcessingFailed { get; } = new(ErrorType.BadRequest, "File processing failed");
     public static Error RollbackFailed { get; } = new(ErrorType.InternalServerError, "Rollback failed");
     public static Error InvalidKey { get; } = new(ErrorType.BadRequest, "Invalid key");
+    public static Error FileDeletionFailed { get; } = new(ErrorType.BadRequest, "Delete failed");
 }
