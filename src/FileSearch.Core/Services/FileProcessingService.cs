@@ -3,6 +3,7 @@ using FileSearch.Core.DTOs;
 using FileSearch.Core.Errors;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
+using FileSearch.Core.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace FileSearch.Core.Services;
