@@ -1,6 +1,6 @@
 ﻿using FileSearch.Core.Errors;
-using FileSearch.Core.Services;
 using FileSearch.Core.Models;
+using FileSearch.Core.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FileSearch.Api.Controllers;

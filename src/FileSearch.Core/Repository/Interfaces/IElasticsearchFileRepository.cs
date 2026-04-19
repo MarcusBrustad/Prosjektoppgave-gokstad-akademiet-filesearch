@@ -8,5 +8,6 @@ public interface IElasticsearchFileRepository
     Task<FileDocument?> GetByIdAsync(Guid id);
     Task<List<FileSearchResult>> SearchAsync(string keyword);
     Task AddTitleAsync(string contentHash, string newTitle);
-    Task DeleteTitleAsync(string title);
+    Task DeleteTitleAsync(string contentId, string title);
+    Task DeleteFileAsync(string hashedContentId);
 }

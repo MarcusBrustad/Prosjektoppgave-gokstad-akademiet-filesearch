@@ -12,4 +12,10 @@ public class TitleRepository(FilesearchDbContext dbContext)
     {
         return await DbContext.Titles.Where(t => t.HashedContentId == contentHashId).ToListAsync();
     }
+
+    public async Task DeleteMultipleAsync(IEnumerable<Title> titles)
+    {
+        DbContext.Titles.RemoveRange(titles);
+        await DbContext.SaveChangesAsync();
+    }
 }

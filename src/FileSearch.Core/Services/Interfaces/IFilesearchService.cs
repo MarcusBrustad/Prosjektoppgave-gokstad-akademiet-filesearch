@@ -1,7 +1,7 @@
 ﻿using FileSearch.Core.DTOs;
 using FileSearch.Core.Errors;
 
-namespace FileSearch.Core.Services;
+namespace FileSearch.Core.Services.Interfaces;
 
 public interface IFilesearchService
 {

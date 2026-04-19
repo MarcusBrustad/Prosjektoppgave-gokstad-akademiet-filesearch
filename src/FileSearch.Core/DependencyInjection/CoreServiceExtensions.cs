@@ -7,6 +7,7 @@ using FileSearch.Core.Database;
 using FileSearch.Core.Repository;
 using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services;
+using FileSearch.Core.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,6 +35,7 @@ public static class CoreServiceExtensions
             services.AddScoped<ITitleRepository, TitleRepository>();
             services.AddScoped<IFilesearchService, FilesearchService>();
             services.AddScoped<IFileProcessingService, FileProcessingService>();
+            services.AddScoped<IDeleteFileService, DeleteFileService>();
             
             return services;
         }
