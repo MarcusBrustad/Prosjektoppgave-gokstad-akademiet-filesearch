@@ -14,34 +14,103 @@ public class DeleteFileService(
     IElasticsearchFileRepository esRepo,
     ILogger<DeleteFileService> logger) : IDeleteFileService
 {
-    public async Task<Result> DeleteTitle(string s3Key, string fileName)
+    public async Task<Result> DeleteTitleAsync(string s3Key, string fileName)
     {
-        var contentId = ParseFileId(s3Key);
-        if (contentId == null)
-            return AppErrors.InvalidKey;
-        var (content, linkedTitles) =  await GetContentAndLinkedTitles(s3Key);
+        try
+        {
+            var maybeId = ParseFileId(s3Key);
+            if (maybeId is not { } contentId)
+                return AppErrors.InvalidKey;
+
+            var result = await GetContentAndLinkedTitlesAsync(contentId);
+            if (result is not { } pair)
+                return AppErrors.FileNotFound;
+            (HashedContent content, List<Title> titles) = pair;
+
+            if (titles.Count == 1)
+                return await DeleteFullFileAsync(content, titles);
+            
+            var title = titles.FirstOrDefault(t => t.TitleName == fileName);
+            if (title is null) 
+                return AppErrors.FileNotFound;
+            
+            return await DeleteTitleIndexAndDb(title, contentId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unhandled error occured");
+            return AppErrors.FileDeletionFailed;
+        }
+    }
+
+    public async Task<Result> DeleteFileAsync(string s3Key)
+    {
+        try
+        {
+            var maybeId = ParseFileId(s3Key);
+            if (maybeId is not { } contentId)
+                return AppErrors.InvalidKey;
+            var result = await GetContentAndLinkedTitlesAsync(contentId);
+            if (result is not { } pair)
+                return AppErrors.FileNotFound;
+            (HashedContent content, List<Title> titles) = pair;
+            
+            return await DeleteFullFileAsync(content, titles);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unhandled error occured.");
+            return AppErrors.FileDeletionFailed;
+        }
         
     }
 
-    public async Task<Result> DeleteFile(string s3Key)
-    {
-        var maybeId = ParseFileId(s3Key);
-        if (maybeId is not Guid contentId)
-            return AppErrors.InvalidKey;
-        var (content, linkedTitles) =  await GetContentAndLinkedTitles(contentId);
-    }
-
-    private async Task<(HashedContent, IEnumerable<Title>)?> GetContentAndLinkedTitles(Guid contentId)
+    private async Task<(HashedContent, List<Title>)?> GetContentAndLinkedTitlesAsync(Guid contentId)
     {
         var content = await hashedContentRepo.GetByIdAsync(contentId);
         if (content is null)
             return null;
-        var linkedTitles = await titleRepo.GetTitlesLinkedToContentAsync(contentId);
-        if (!linkedTitles.Any())
+        var titles = (await titleRepo.GetTitlesLinkedToContentAsync(contentId)).ToList();
+        
+        if (titles.Count == 0)
             return null;
-        return (content, linkedTitles);
-
+        return (content, titles);
     }
 
-    private Guid? ParseFileId(string s3Key) => Guid.TryParse(s3Key, out Guid result) ? result : null;
-}
+    private static Guid? ParseFileId(string s3Key) => Guid.TryParse(s3Key, out Guid result) ? result : null;
+
+    private async Task<Result> DeleteFullFileAsync(HashedContent content, List<Title> titles)
+    {
+        try
+        {
+            await esRepo.DeleteFileAsync(content.Id.ToString());
+            await s3Repo.DeleteAsync(content.Id.ToString());
+            await titleRepo.DeleteMultipleAsync(titles);
+            await hashedContentRepo.DeleteAsync(content);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex,
+                "Failed to delete file {contentId} with {amount} linked titles",
+                content.Id,
+                titles.Count);
+            return AppErrors.FileDeletionFailed;
+        }
+    }
+
+    private async Task<Result> DeleteTitleIndexAndDb(Title title, Guid contentId)
+    {
+        try
+        {
+            await esRepo.DeleteTitleAsync(contentId.ToString(), title.TitleName);
+            await titleRepo.DeleteAsync(title);
+            return Result.Success();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to delete {filename}", title.TitleName);
+            return AppErrors.FileDeletionFailed;
+        }
+    }
+}   
