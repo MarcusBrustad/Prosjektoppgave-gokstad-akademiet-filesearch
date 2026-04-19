@@ -70,7 +70,8 @@ public class FileProcessingService(
         if (addedTitle is null)
             return AppErrors.FileProcessingFailed;
 
-        var titleAddedToIndex = await AddTitleToIndexedFile(hashedContent.ContentHash, addedTitle.TitleName);
+        var titleAddedToIndex = await AddTitleToIndexedFile($"{hashedContent.Id}",
+            addedTitle.TitleName);
         if (!titleAddedToIndex)
             return await RollbackTitleAsync(addedTitle, AppErrors.IndexFailed);
 
@@ -97,11 +98,11 @@ public class FileProcessingService(
         return await hashedContentRepository.CreateAsync(hashedContentData);
     }
 
-    private async Task<bool> AddTitleToIndexedFile(string contentHash, string titleName)
+    private async Task<bool> AddTitleToIndexedFile(string hashedContentId, string titleName)
     {
         try
         {
-            await esRepository.AddTitleAsync(contentHash, titleName);
+            await esRepository.AddTitleAsync(hashedContentId, titleName);
             return true;
         }
         catch (Exception ex)
@@ -119,7 +120,7 @@ public class FileProcessingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error indexing file with content hash {ContentHash}", file.ContentHash);
+            logger.LogError(ex, "Error indexing file with content hash {ContentHash}", file.HashedContentId);
             return null;
         }
     }
