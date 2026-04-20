@@ -23,7 +23,7 @@ public class HashedContentTests
     public async Task CreateAsync_EntityPersists()
     {
         // Arrange
-        var content = HashedContent.Create("abc123", "path/tofile");
+        var content = HashedContent.Create("abc123");
         
         // Act
         var result = await _repository.CreateAsync(content);
@@ -40,7 +40,7 @@ public class HashedContentTests
     public async Task GetByIdAsync_EntityExists()
     {
         // Arrange
-        var content =  HashedContent.Create("abc123", "path/tofile");
+        var content =  HashedContent.Create("abc123");
         var make = await _repository.CreateAsync(content);
         
         // Act
@@ -55,7 +55,7 @@ public class HashedContentTests
     public async Task GetByIdAsync_EntityDoesNotExist()
     {
         // Arrange
-        var content = HashedContent.Create("abc123", "path/tofile");
+        var content = HashedContent.Create("abc123");
         
         // Act
         var result = await _repository.GetByIdAsync(content.Id);
