@@ -25,6 +25,7 @@ public class DeleteFileService(
             var result = await GetContentAndLinkedTitlesAsync(contentId);
             if (result is not { } pair)
                 return AppErrors.FileNotFound;
+
             (HashedContent content, List<Title> titles) = pair;
 
             if (titles.Count == 1)
@@ -50,9 +51,11 @@ public class DeleteFileService(
             var maybeId = ParseFileId(s3Key);
             if (maybeId is not { } contentId)
                 return AppErrors.InvalidKey;
+
             var result = await GetContentAndLinkedTitlesAsync(contentId);
             if (result is not { } pair)
                 return AppErrors.FileNotFound;
+
             (HashedContent content, List<Title> titles) = pair;
             
             return await DeleteFullFileAsync(content, titles);
@@ -70,6 +73,7 @@ public class DeleteFileService(
         var content = await hashedContentRepo.GetByIdAsync(contentId);
         if (content is null)
             return null;
+
         var titles = (await titleRepo.GetTitlesLinkedToContentAsync(contentId)).ToList();
         
         if (titles.Count == 0)
@@ -87,6 +91,7 @@ public class DeleteFileService(
             await s3Repo.DeleteAsync(content.Id.ToString());
             await titleRepo.DeleteMultipleAsync(titles);
             await hashedContentRepo.DeleteAsync(content);
+
             return Result.Success();
         }
         catch (Exception ex)
@@ -95,6 +100,7 @@ public class DeleteFileService(
                 "Failed to delete file {contentId} with {amount} linked titles",
                 content.Id,
                 titles.Count);
+
             return AppErrors.FileDeletionFailed;
         }
     }
@@ -105,6 +111,7 @@ public class DeleteFileService(
         {
             await esRepo.DeleteTitleAsync(contentId.ToString(), title.TitleName);
             await titleRepo.DeleteAsync(title);
+
             return Result.Success();
         }
         catch (Exception ex)
