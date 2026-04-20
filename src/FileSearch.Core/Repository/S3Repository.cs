@@ -40,4 +40,19 @@ public class S3Repository(AmazonS3Client client, string bucketName) : IS3Reposit
         };
         return client.GetPreSignedURL(request); 
     }
+
+    public async Task<IEnumerable<S3Object>> ListFilesByPrefixAsync(string prefix)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<bool> TryHandleMoveFileAsync(string oldKey, string newKey)
+    {
+        throw new NotImplementedException();
+    }
+
+    public async Task<Stream> GetFileContentAsync(string key)
+    {
+        throw new NotImplementedException();
+    }
 }
