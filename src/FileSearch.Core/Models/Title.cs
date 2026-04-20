@@ -9,6 +9,8 @@ public record Title : IEntity
     
     public Guid HashedContentId { get; init; }
     public HashedContent? HashedContent { get; set; }
+    
+    private Title() { }
 
     private Title(string titleName, Guid hashedContentId)
     {

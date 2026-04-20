@@ -28,16 +28,24 @@ public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRe
     
     public virtual async Task<T> UpdateAsync(T entity)
     {
+        var trackedEntity = DbContext.Set<T>().Local.FirstOrDefault(e => e.Id == entity.Id);
+
+        if (trackedEntity != null)
+        {
+            DbContext.Entry(trackedEntity).CurrentValues.SetValues(entity);
+            await DbContext.SaveChangesAsync();
+            return trackedEntity;
+        }
+        
         DbContext.Entry(entity).State = EntityState.Modified;
         await DbContext.SaveChangesAsync();
         return entity;
     }
 
-    public virtual async Task<T> DeleteAsync(T entity)
+    public virtual async Task DeleteAsync(T entity)
     {
         DbContext.Remove(entity);
         await DbContext.SaveChangesAsync();
-        return entity;
     }
     
 }

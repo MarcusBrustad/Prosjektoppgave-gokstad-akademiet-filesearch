@@ -51,14 +51,14 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         }).ToList();
     }
     
-    public async Task AddTitleAsync(string contentHash, string newTitle)
+    public async Task AddTitleAsync(string hashedContentId, string newTitle)
     {
         
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
                 .Term(t => t
-                    .Field(f => f.ContentHash)
-                    .Value(contentHash))
+                    .Field(f => f.HashedContentId)
+                    .Value(hashedContentId))
             )
             .Script(s => s
                 .Source(
@@ -72,12 +72,13 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             throw new Exception($"Update failed: {response.DebugInformation}");
     }
 
-    public async Task DeleteTitleAsync(string title)
+    public async Task DeleteTitleAsync(string contentId, string title)
     {
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
                 .Term(t => t
-                    .Field("titles.raw").Value(title))
+                    .Field(f => f.HashedContentId)
+                    .Value(contentId))
             )
             .Script(s => s
                 .Source(
@@ -88,5 +89,16 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         
         if (!response.IsValidResponse)
             throw new Exception($"Delete failed: {response.DebugInformation}");
+    }
+
+    public async Task DeleteFileAsync(string hashedContentId)
+    {
+        var response = await es.DeleteByQueryAsync<FileDocument>(d => d
+            .Query(q => q
+                .Term(t => t
+                    .Field(f => f.HashedContentId)
+                    .Value(hashedContentId))
+            )
+        );
     }
 }

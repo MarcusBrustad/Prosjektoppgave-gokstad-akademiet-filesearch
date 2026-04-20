@@ -4,18 +4,17 @@ public record HashedContent : IEntity
 {
     public Guid Id { get; init; }
     public string ContentHash { get; init; }
-    public string BucketPath { get; init; } 
     
     public ICollection<Title> Titles { get; set; } = new HashSet<Title>();
+    
+    private HashedContent() { }
 
-    private HashedContent(string contentHash, string bucketPath)
+    private HashedContent(string contentHash)
     {
         Id = Guid.NewGuid();
         ContentHash = contentHash;
-        BucketPath = bucketPath;
     }
     
-    public static HashedContent Create(string contentHash, string bucketPath) 
-        => new (contentHash, bucketPath);
-    
+    public static HashedContent Create(string contentHash) 
+        => new (contentHash);
 }
