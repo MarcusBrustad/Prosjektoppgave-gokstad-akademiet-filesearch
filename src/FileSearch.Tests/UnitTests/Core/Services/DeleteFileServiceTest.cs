@@ -186,7 +186,7 @@ public class DeleteFileServiceTest
         
         _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.TitleName));
         _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
+        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<Title>>()));
         _contentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
 
         // Act
