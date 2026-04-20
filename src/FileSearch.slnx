@@ -3,4 +3,5 @@
   <Project Path="FileSearch.Web/FileSearch.Web.csproj" />
   <Project Path="FileSearch.Core/FileSearch.Core.csproj" />
   <Project Path="FileSearch.Tests/FileSearch.Tests.csproj" />
+  <Project Path="FileSearch.Worker/FileSearch.Worker.csproj" />
 </Solution>
