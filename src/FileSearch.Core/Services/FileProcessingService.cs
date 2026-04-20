@@ -16,6 +16,7 @@ public class FileProcessingService(
     ILogger<FileProcessingService> logger)
     : IFileProcessingService
 {
+    // TODO: Se på å bruke transaction
     public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(FileData file)
     {
         try
