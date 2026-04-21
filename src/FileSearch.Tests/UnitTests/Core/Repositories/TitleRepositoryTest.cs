@@ -26,7 +26,7 @@ public class TitleRepositoryTest
     {
         // Arrange
         var content = HashedContent.Create("abc123");
-        var title = Title.Create("tofile", content.Id);
+        var title = IndexedPath.Create("tofile", content.Id);
         await _hashedContentRepository.CreateAsync(content);
 
         // Act
@@ -43,7 +43,7 @@ public class TitleRepositoryTest
     {
         // Arrange
         var content = HashedContent.Create("abc123");
-        var title = Title.Create("tofile", content.Id);
+        var title = IndexedPath.Create("tofile", content.Id);
         await _hashedContentRepository.CreateAsync(content);
         await _repo.CreateAsync(title);
 

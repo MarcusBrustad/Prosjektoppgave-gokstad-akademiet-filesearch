@@ -8,13 +8,13 @@ public record FileProcessedDto
     public string FileName { get; init; }
     public DateTime ProcessedAt { get; init; }
 
-    private FileProcessedDto(Title title)
+    private FileProcessedDto(IndexedPath indexedPath)
     {
-        Id = title.Id;
-        FileName = title.TitleName;
+        Id = indexedPath.Id;
+        FileName = indexedPath.FilePath;
         ProcessedAt = DateTime.UtcNow;
     }
 
-    public static FileProcessedDto FromTitle(Title title) =>
-        new(title);
+    public static FileProcessedDto FromTitle(IndexedPath indexedPath) =>
+        new(indexedPath);
 }

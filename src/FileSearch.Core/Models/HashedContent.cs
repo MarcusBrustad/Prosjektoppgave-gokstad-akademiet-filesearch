@@ -5,7 +5,7 @@ public record HashedContent : IEntity
     public Guid Id { get; init; }
     public string ContentHash { get; init; }
     
-    public ICollection<Title> Titles { get; set; } = new HashSet<Title>();
+    public ICollection<IndexedPath> LinkedPaths { get; set; } = new HashSet<IndexedPath>();
     
     private HashedContent() { }
 

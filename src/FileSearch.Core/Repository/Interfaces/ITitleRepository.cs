@@ -2,8 +2,8 @@
 
 namespace FileSearch.Core.Repository.Interfaces;
 
-public interface ITitleRepository : IBaseRepository<Title>
+public interface ITitleRepository : IBaseRepository<IndexedPath>
 {
-    Task<IEnumerable<Title>> GetTitlesLinkedToContentAsync(Guid contentHashId);
-    Task DeleteMultipleAsync(IEnumerable<Title> titles);
+    Task<IEnumerable<IndexedPath>> GetTitlesLinkedToContentAsync(Guid contentHashId);
+    Task DeleteMultipleAsync(IEnumerable<IndexedPath> titles);
 }

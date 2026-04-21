@@ -50,8 +50,8 @@ public class DeleteFileServiceTest
 
     private HashedContent CreateHashedContent(string? content = null) => HashedContent.Create(content ?? "content");
 
-    private Title CreateTitle(Guid? contentId = null, string? fileName = null) =>
-        Title.Create(fileName ?? _defaultFile.FileName, contentId ?? Guid.NewGuid());
+    private IndexedPath CreateTitle(Guid? contentId = null, string? fileName = null) =>
+        IndexedPath.Create(fileName ?? _defaultFile.FileName, contentId ?? Guid.NewGuid());
 
     private FileDocument CreateFileDocument(List<string>? titles = null, string? content = null, string? contentHash = null, string? s3Key = null) =>
         FileDocument.Create(titles ?? [], content ?? "content", contentHash ?? "content", s3Key ?? "key");
@@ -72,7 +72,7 @@ public class DeleteFileServiceTest
 
         _esRepo.Setup(r => r.DeleteFileAsync(It.IsAny<string>()));
         _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
-        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<Title>>()));
+        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<IndexedPath>>()));
         _contentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
 
         // Act
@@ -92,7 +92,7 @@ public class DeleteFileServiceTest
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
         _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
-            .ReturnsAsync(new List<Title>());
+            .ReturnsAsync(new List<IndexedPath>());
 
         // Act
         var result = await _sut.DeleteFileAsync(content.Id.ToString());
@@ -116,7 +116,7 @@ public class DeleteFileServiceTest
 
         _esRepo.Setup(r => r.DeleteFileAsync(It.IsAny<string>()));
         _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
-        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<Title>>()));
+        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<IndexedPath>>()));
         _contentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()))
             .ThrowsAsync(new Exception("Failed to delete file"));
 
@@ -142,11 +142,11 @@ public class DeleteFileServiceTest
         _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync([title, title2]);
         
-        _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.TitleName));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<Title>()));
+        _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.FilePath));
+        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
 
         // Act
-        var result = await _sut.DeleteTitleAsync(content.Id.ToString(), title.TitleName);
+        var result = await _sut.DeleteTitleAsync(content.Id.ToString(), title.FilePath);
 
         // Assert
         Assert.NotNull(result);
@@ -162,7 +162,7 @@ public class DeleteFileServiceTest
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
         _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
-            .ReturnsAsync(new List<Title>());
+            .ReturnsAsync(new List<IndexedPath>());
         
         // Act
         var result = await _sut.DeleteTitleAsync(content.Id.ToString(), "testname.txt");
@@ -184,13 +184,13 @@ public class DeleteFileServiceTest
         _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync([title]);
         
-        _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.TitleName));
+        _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.FilePath));
         _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
-        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<Title>>()));
+        _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<IndexedPath>>()));
         _contentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
 
         // Act
-        var result = await _sut.DeleteTitleAsync(content.Id.ToString(), title.TitleName);
+        var result = await _sut.DeleteTitleAsync(content.Id.ToString(), title.FilePath);
 
         // Assert
         Assert.NotNull(result);

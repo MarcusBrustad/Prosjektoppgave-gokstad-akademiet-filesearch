@@ -1,25 +1,25 @@
 ﻿namespace FileSearch.Core.Models;
 
-public record Title : IEntity
+public record IndexedPath : IEntity
 {
     public Guid  Id { get; init; }
-    public string TitleName { get; init; }
-    public DateOnly DateCreated { get; init; }
+    public string FilePath { get; init; }
+    public DateTime LastWriteTime { get; init; }
     
     
     public Guid HashedContentId { get; init; }
     public HashedContent? HashedContent { get; set; }
     
-    private Title() { }
+    private IndexedPath() { }
 
-    private Title(string titleName, Guid hashedContentId)
+    private IndexedPath(string filePath, DateTime lastWriteTime, Guid hashedContentId)
     {
         Id = Guid.NewGuid();
-        TitleName = titleName;
-        DateCreated = DateOnly.FromDateTime(DateTime.Now);
+        FilePath = filePath;
+        LastWriteTime = lastWriteTime;
         HashedContentId = hashedContentId;
     }
 
-    public static Title Create(string titleName, Guid contentId) 
-        => new(titleName, contentId); 
+    public static IndexedPath Create(string titleName, DateTime lastWriteTime, Guid contentId) 
+        => new(titleName, lastWriteTime, contentId); 
 }

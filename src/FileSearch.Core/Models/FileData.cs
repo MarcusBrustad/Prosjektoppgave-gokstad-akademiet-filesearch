@@ -2,17 +2,12 @@
 
 public record FileData
 {
-    public string FileName { get; init; } 
-    public Stream ContentStream { get; init; } 
-    public string ContentType { get; init; } 
+    public string FilePath { get; init; }
 
-    private FileData(string fileName, Stream contentStream, string contentType)
+    private FileData(string filePath)
     {
-        FileName = fileName;
-        ContentStream = contentStream;
-        ContentType = contentType;
+        FilePath = filePath;
     }
-
-    public static FileData Create(string fileName, Stream contentStream, string contentType)
-        => new(fileName, contentStream, contentType);
+    
+    public static FileData Create(string filePath) => new(filePath);
 }

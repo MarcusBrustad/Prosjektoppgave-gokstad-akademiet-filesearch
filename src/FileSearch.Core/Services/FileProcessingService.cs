@@ -64,7 +64,7 @@ public class FileProcessingService(
     private async Task<Result<FileProcessedDto>> ProcessOnlyTitle(HashedContent hashedContent, FileData file)
     {
         var linkedTitles = await titleRepository.GetTitlesLinkedToContentAsync(hashedContent.Id);
-        if (linkedTitles.Any(t => t.TitleName == file.FileName))
+        if (linkedTitles.Any(t => t.FilePath == file.FileName))
             return AppErrors.DuplicateFile;
 
         var addedTitle = await AddTitleToDb(file.FileName, hashedContent.Id);
@@ -72,18 +72,18 @@ public class FileProcessingService(
             return AppErrors.FileProcessingFailed;
 
         var titleAddedToIndex = await AddTitleToIndexedFile($"{hashedContent.Id}",
-            addedTitle.TitleName);
+            addedTitle.FilePath);
         if (!titleAddedToIndex)
             return await RollbackTitleAsync(addedTitle, AppErrors.IndexFailed);
 
         return FileProcessedDto.FromTitle(addedTitle);
     }
 
-    private async Task<Title?> AddTitleToDb(string fileName, Guid hashedContentId)
+    private async Task<IndexedPath?> AddTitleToDb(string fileName, Guid hashedContentId)
     {
         try
         {
-            var titleData = Title.Create(fileName, hashedContentId);
+            var titleData = IndexedPath.Create(fileName, hashedContentId);
             return await titleRepository.CreateAsync(titleData);
         }
         catch (Exception ex)
@@ -108,7 +108,7 @@ public class FileProcessingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error adding title {TitleName} to index", titleName);
+            logger.LogError(ex, "Error adding title {FilePath} to index", titleName);
             return false;
         }
     }
@@ -128,7 +128,7 @@ public class FileProcessingService(
 
     private async Task<Result<FileProcessedDto>> RollbackFullFileAsync(
         HashedContent hashedContent, string fileName, Result<FileProcessedDto> failureResult,
-        Title? title = null, string? s3Key = null)
+        IndexedPath? title = null, string? s3Key = null)
     {
         var deleted = await DeleteFullFile(hashedContent, title, s3Key);
         if (!deleted)
@@ -137,29 +137,29 @@ public class FileProcessingService(
     }
 
     private async Task<Result<FileProcessedDto>> RollbackTitleAsync(
-        Title title, Result<FileProcessedDto> failureResult)
+        IndexedPath indexedPath, Result<FileProcessedDto> failureResult)
     {
-        var deleted = await DeleteTitlesWhereAdded(title);
+        var deleted = await DeleteTitlesWhereAdded(indexedPath);
         if (!deleted)
-            logger.LogError("Rollback failed for title {TitleName}", title.TitleName);
+            logger.LogError("Rollback failed for indexedPath {FilePath}", indexedPath.FilePath);
         return deleted ? failureResult : AppErrors.RollbackFailed;
     }
 
-    private async Task<bool> DeleteTitlesWhereAdded(Title title)
+    private async Task<bool> DeleteTitlesWhereAdded(IndexedPath indexedPath)
     {
         try
         {
-            await titleRepository.DeleteAsync(title);
+            await titleRepository.DeleteAsync(indexedPath);
             return true;
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error deleting title {TitleName}", title.TitleName);
+            logger.LogError(ex, "Error deleting indexedPath {FilePath}", indexedPath.FilePath);
             return false;
         }
     }
 
-    private async Task<bool> DeleteFullFile(HashedContent hashedContent, Title? title = null, string? s3Key = null)
+    private async Task<bool> DeleteFullFile(HashedContent hashedContent, IndexedPath? title = null, string? s3Key = null)
     {
         try
         {

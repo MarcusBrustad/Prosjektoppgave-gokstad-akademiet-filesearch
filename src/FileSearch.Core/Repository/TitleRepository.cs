@@ -6,14 +6,14 @@ using Microsoft.EntityFrameworkCore;
 namespace FileSearch.Core.Repository;
 
 public class TitleRepository(FilesearchDbContext dbContext)
-    : BaseRepository<Title>(dbContext), ITitleRepository
+    : BaseRepository<IndexedPath>(dbContext), ITitleRepository
 {
-    public async Task<IEnumerable<Title>> GetTitlesLinkedToContentAsync(Guid contentHashId)
+    public async Task<IEnumerable<IndexedPath>> GetTitlesLinkedToContentAsync(Guid contentHashId)
     {
         return await DbContext.Titles.Where(t => t.HashedContentId == contentHashId).ToListAsync();
     }
 
-    public async Task DeleteMultipleAsync(IEnumerable<Title> titles)
+    public async Task DeleteMultipleAsync(IEnumerable<IndexedPath> titles)
     {
         DbContext.Titles.RemoveRange(titles);
         await DbContext.SaveChangesAsync();
