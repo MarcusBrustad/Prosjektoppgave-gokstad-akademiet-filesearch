@@ -34,7 +34,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             .Highlight(h => h
                 .Fields(f => f
                     .Add(ff => ff.Content, new HighlightField())
-                    .Add(ff => ff.Titles, new HighlightField())))
+                    .Add(ff => ff.FilePaths, new HighlightField())))
         );
         
         if (!response.IsValidResponse)
