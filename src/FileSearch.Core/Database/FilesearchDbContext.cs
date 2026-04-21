@@ -6,7 +6,7 @@ namespace FileSearch.Core.Database;
 public class FilesearchDbContext(DbContextOptions<FilesearchDbContext> options) : DbContext(options)
 {
     public DbSet<HashedContent> HashedContents { get; set; }
-    public DbSet<IndexedPath> Titles { get; set; }
+    public DbSet<IndexedPath> IndexedPaths { get; set; }
     public DbSet<IndexedPath> LinkedPaths { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

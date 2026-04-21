@@ -11,7 +11,7 @@ namespace FileSearch.Core.Services;
 public class FileProcessingService(
     IHashedContentRepository hashedContentRepository,
     IElasticsearchFileRepository esRepository,
-    ITitleRepository titleRepository,
+    IIndexedPathRepository indexedPathRepository,
     IS3Repository s3Repository,
     ILogger<FileProcessingService> logger)
     : IFileProcessingService
@@ -63,7 +63,7 @@ public class FileProcessingService(
     
     private async Task<Result<FileProcessedDto>> ProcessOnlyTitle(HashedContent hashedContent, FileData file)
     {
-        var linkedTitles = await titleRepository.GetTitlesLinkedToContentAsync(hashedContent.Id);
+        var linkedTitles = await indexedPathRepository.GetTitlesLinkedToContentAsync(hashedContent.Id);
         if (linkedTitles.Any(t => t.FilePath == file.FileName))
             return AppErrors.DuplicateFile;
 
@@ -84,7 +84,7 @@ public class FileProcessingService(
         try
         {
             var titleData = IndexedPath.Create(fileName, hashedContentId);
-            return await titleRepository.CreateAsync(titleData);
+            return await indexedPathRepository.CreateAsync(titleData);
         }
         catch (Exception ex)
         {
@@ -149,7 +149,7 @@ public class FileProcessingService(
     {
         try
         {
-            await titleRepository.DeleteAsync(indexedPath);
+            await indexedPathRepository.DeleteAsync(indexedPath);
             return true;
         }
         catch (Exception ex)
@@ -164,7 +164,7 @@ public class FileProcessingService(
         try
         {
             if (title is not null)
-                await titleRepository.DeleteAsync(title);
+                await indexedPathRepository.DeleteAsync(title);
 
             await hashedContentRepository.DeleteAsync(hashedContent);
 

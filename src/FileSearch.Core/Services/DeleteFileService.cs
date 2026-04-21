@@ -9,7 +9,7 @@ namespace FileSearch.Core.Services;
 
 public class DeleteFileService(
     IHashedContentRepository hashedContentRepo,
-    ITitleRepository titleRepo,
+    IIndexedPathRepository indexedPathRepo,
     IS3Repository s3Repo,
     IElasticsearchFileRepository esRepo,
     ILogger<DeleteFileService> logger) : IDeleteFileService
@@ -74,7 +74,7 @@ public class DeleteFileService(
         if (content is null)
             return null;
 
-        var titles = (await titleRepo.GetTitlesLinkedToContentAsync(contentId)).ToList();
+        var titles = (await indexedPathRepo.GetTitlesLinkedToContentAsync(contentId)).ToList();
         
         if (titles.Count == 0)
             return null;
@@ -89,7 +89,7 @@ public class DeleteFileService(
         {
             await esRepo.DeleteFileAsync(content.Id.ToString());
             await s3Repo.DeleteAsync(content.Id.ToString());
-            await titleRepo.DeleteMultipleAsync(titles);
+            await indexedPathRepo.DeleteMultipleAsync(titles);
             await hashedContentRepo.DeleteAsync(content);
 
             return Result.Success();
@@ -110,7 +110,7 @@ public class DeleteFileService(
         try
         {
             await esRepo.DeleteTitleAsync(contentId.ToString(), indexedPath.FilePath);
-            await titleRepo.DeleteAsync(indexedPath);
+            await indexedPathRepo.DeleteAsync(indexedPath);
 
             return Result.Success();
         }

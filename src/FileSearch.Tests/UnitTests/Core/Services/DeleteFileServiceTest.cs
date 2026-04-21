@@ -12,7 +12,7 @@ public class DeleteFileServiceTest
 {
     private readonly Mock<IHashedContentRepository> _contentRepo;
     private readonly Mock<IElasticsearchFileRepository> _esRepo;
-    private readonly Mock<ITitleRepository> _titleRepo;
+    private readonly Mock<IIndexedPathRepository> _titleRepo;
     private readonly Mock<IS3Repository> _s3Repo;
     private readonly Mock<ILogger<DeleteFileService>> _logger;
     private readonly DeleteFileService _sut;
@@ -23,7 +23,7 @@ public class DeleteFileServiceTest
     {
         _contentRepo = new Mock<IHashedContentRepository>();
         _esRepo = new Mock<IElasticsearchFileRepository>();
-        _titleRepo = new Mock<ITitleRepository>();
+        _titleRepo = new Mock<IIndexedPathRepository>();
         _s3Repo = new Mock<IS3Repository>();
         _logger = new Mock<ILogger<DeleteFileService>>();
         

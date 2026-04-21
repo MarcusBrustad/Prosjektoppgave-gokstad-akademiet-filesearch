@@ -12,7 +12,7 @@ public class FileProcessingServiceTest
 {
     private readonly Mock<IHashedContentRepository> _hashedContentRepo;
     private readonly Mock<IElasticsearchFileRepository> _esRepo;
-    private readonly Mock<ITitleRepository> _titleRepo;
+    private readonly Mock<IIndexedPathRepository> _titleRepo;
     private readonly Mock<IS3Repository> _s3Repo;
     private readonly Mock<ILogger<FileProcessingService>> _logger;
     private readonly FileProcessingService _sut;
@@ -23,7 +23,7 @@ public class FileProcessingServiceTest
     {
         _hashedContentRepo = new Mock<IHashedContentRepository>();
         _esRepo = new Mock<IElasticsearchFileRepository>();
-        _titleRepo = new Mock<ITitleRepository>();
+        _titleRepo = new Mock<IIndexedPathRepository>();
         _s3Repo = new Mock<IS3Repository>();
         _logger = new Mock<ILogger<FileProcessingService>>();
         

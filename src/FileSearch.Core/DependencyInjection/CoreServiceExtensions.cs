@@ -32,7 +32,7 @@ public static class CoreServiceExtensions
             
             services.AddScoped<IHashedContentRepository, HashedContentRepository>();
             services.AddScoped<IElasticsearchFileRepository, ElasticsearchFileRepository>();
-            services.AddScoped<ITitleRepository, TitleRepository>();
+            services.AddScoped<IIndexedPathRepository, IndexedPathRepository>();
             services.AddScoped<IFilesearchService, FilesearchService>();
             services.AddScoped<IFileProcessingService, FileProcessingService>();
             services.AddScoped<IDeleteFileService, DeleteFileService>();
