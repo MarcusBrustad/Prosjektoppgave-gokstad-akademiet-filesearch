@@ -11,3 +11,10 @@
 - Refaktorisere ES-REPO service til å ikke bruke result pattern, heller håndtere det i service-laget
 - Sett opp brukere hvor man kan se egne filer, favoritter, organisere mapper/grupperinger
 - Sette opp boosting på egne filer, kanskje en checkbox for om man vil prioritere egne filer eller ikke
+- Lage en "worker" dll som skal gjøre arbeidet og være hjernen bak maskinen, der legges
+- Refaktorisere hele systemet til å ha fokus på å være en søkemotor igjen, ikke et fillagringsystem.
+    - Fjerne S3-logikk
+    - Legge til FilePath istedenfor tittel, endre logikk til å matche
+    - Re-indekserings-logikk
+    - Two-step sjekk før hashing for å unngå å lese mer enn nødvendig
+- (NICE TO HAVE) Legge S3, database og annet som ikke er direkte med på selve kjernen som .dll sånn at de lett kan byttes ut i konfigurasjon
