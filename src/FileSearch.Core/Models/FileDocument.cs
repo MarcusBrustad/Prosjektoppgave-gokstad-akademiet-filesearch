@@ -21,7 +21,7 @@ public class FileDocument
         FilePaths = filePaths;
     }
 
-    public static FileDocument Create(List<string> titles, string content, string hashedContentId) 
-        => new(titles, content, hashedContentId);
+    public static FileDocument Create(List<string> filePaths, string content, string hashedContentId) 
+        => new(filePaths, content, hashedContentId);
     
 }
