@@ -98,5 +98,17 @@ public static class CoreServiceExtensions
             
             return services;
         }
+
+        public IServiceCollection AddIndexingOptions(IConfiguration configuration)
+        {
+            return services.AddIndexingOptions(options => 
+                configuration.GetSection(IndexingOptions.SectionName).Bind(options));
+        }
+        
+        public IServiceCollection AddIndexingOptions(Action<IndexingOptions> configureOptions)
+        {
+            services.Configure<IndexingOptions>(configureOptions);
+            return services;
+        }
     }
 }
