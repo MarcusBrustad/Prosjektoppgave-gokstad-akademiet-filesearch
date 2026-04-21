@@ -11,7 +11,7 @@ public class NotIndexedPath : IEntity
     public string FilePath { get; init; }
     public NotIndexedPathType Type { get; init; }
     
-    public NotIndexedPath() { }
+    private NotIndexedPath() { }
     
     private NotIndexedPath(string filePath,  NotIndexedPathType type)
     {

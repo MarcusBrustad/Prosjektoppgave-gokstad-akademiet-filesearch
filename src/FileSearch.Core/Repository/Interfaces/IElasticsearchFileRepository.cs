@@ -7,7 +7,7 @@ public interface IElasticsearchFileRepository
     Task<FileDocument> IndexFileAsync(FileDocument document);
     Task<FileDocument?> GetByIdAsync(Guid id);
     Task<List<FileSearchResult>> SearchAsync(string keyword);
-    Task AddTitleAsync(string contentHash, string newTitle);
-    Task DeleteTitleAsync(string contentId, string title);
+    Task AddPathAsync(string contentHash, string newPath);
+    Task DeletePathAsync(string contentId, string path);
     Task DeleteFileAsync(string hashedContentId);
 }

@@ -6,7 +6,7 @@ public class FileDocument
 {
     
     public Guid Id { get; set; } 
-    [JsonPropertyName("titles")] public List<string> FilePaths { get; set; } 
+    [JsonPropertyName("paths")] public List<string> FilePaths { get; set; } 
     [JsonPropertyName("innhold")] public string Content { get; set; }
     [JsonPropertyName("hashed_content_id")] public string HashedContentId { get; set; } 
     public DateOnly UploadedAt { get; set; } 

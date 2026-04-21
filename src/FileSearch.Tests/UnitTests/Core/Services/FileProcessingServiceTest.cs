@@ -12,7 +12,7 @@ public class FileProcessingServiceTest
 {
     private readonly Mock<IHashedContentRepository> _hashedContentRepo;
     private readonly Mock<IElasticsearchFileRepository> _esRepo;
-    private readonly Mock<ITitleRepository> _titleRepo;
+    private readonly Mock<IIndexedPathRepository> _titleRepo;
     private readonly Mock<IS3Repository> _s3Repo;
     private readonly Mock<ILogger<FileProcessingService>> _logger;
     private readonly FileProcessingService _sut;
@@ -23,7 +23,7 @@ public class FileProcessingServiceTest
     {
         _hashedContentRepo = new Mock<IHashedContentRepository>();
         _esRepo = new Mock<IElasticsearchFileRepository>();
-        _titleRepo = new Mock<ITitleRepository>();
+        _titleRepo = new Mock<IIndexedPathRepository>();
         _s3Repo = new Mock<IS3Repository>();
         _logger = new Mock<ILogger<FileProcessingService>>();
         
@@ -67,7 +67,7 @@ public class FileProcessingServiceTest
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
             .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
             .ReturnsAsync([existingTitle]);
         
         // Act
@@ -86,7 +86,7 @@ public class FileProcessingServiceTest
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
             .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
             .ReturnsAsync([]);
         _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
             .ThrowsAsync(new Exception("Database connection failed"));
@@ -110,11 +110,11 @@ public class FileProcessingServiceTest
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
             .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
             .ReturnsAsync([]);
         _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
             .ReturnsAsync(title);
-        _esRepo.Setup(r => r.AddTitleAsync(It.IsAny<string>(), It.IsAny<string>()))
+        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>()))
             .ThrowsAsync(new Exception("Failed to index file"));
         _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
 
@@ -136,11 +136,11 @@ public class FileProcessingServiceTest
         
         _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
             .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(existingContent.Id))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
             .ReturnsAsync([]);
         _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
             .ReturnsAsync(title);
-        _esRepo.Setup(r => r.AddTitleAsync(It.IsAny<string>(), It.IsAny<string>()))
+        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>()))
             .ThrowsAsync(new Exception("Failed to index file"));
         _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()))
             .ThrowsAsync(new Exception("failed rollback"));
@@ -356,7 +356,7 @@ public class FileProcessingServiceTest
             .ReturnsAsync(s3Key);
         _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
             .ReturnsAsync(fileDocument);
-        var dto = FileProcessedDto.FromTitle(title);
+        var dto = FileProcessedDto.FromIndexedPath(title);
         
         // Act
         var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
@@ -377,8 +377,8 @@ public class FileProcessingServiceTest
             .ReturnsAsync(existingContent);
         _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
             .ReturnsAsync(title);
-        _esRepo.Setup(r => r.AddTitleAsync(It.IsAny<string>(), It.IsAny<string>()));
-        var dto = FileProcessedDto.FromTitle(title);
+        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>()));
+        var dto = FileProcessedDto.FromIndexedPath(title);
         
         // Act
         var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
