@@ -6,7 +6,7 @@ builder.Services.AddHostedService<Worker>();
 
 builder.Services.AddCoreServices(builder.Configuration);
 builder.Services.AddElasticsearch(builder.Configuration);
-builder.Services.AddS3(builder.Configuration);
+builder.Services.AddIndexingOptions(builder.Configuration);
 
 var host = builder.Build();
 host.Run();
