@@ -5,16 +5,16 @@ namespace FileSearch.Core.DTOs;
 public record FileProcessedDto
 {
     public Guid Id { get; init; }
-    public string FileName { get; init; }
+    public string FilePath { get; init; }
     public DateTime ProcessedAt { get; init; }
 
     private FileProcessedDto(IndexedPath indexedPath)
     {
         Id = indexedPath.Id;
-        FileName = indexedPath.FilePath;
+        FilePath = indexedPath.FilePath;
         ProcessedAt = DateTime.UtcNow;
     }
 
-    public static FileProcessedDto FromTitle(IndexedPath indexedPath) =>
+    public static FileProcessedDto FromIndexedPath(IndexedPath indexedPath) =>
         new(indexedPath);
 }

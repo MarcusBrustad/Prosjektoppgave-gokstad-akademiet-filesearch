@@ -48,7 +48,7 @@ public class IndexedPathRepositoryTest
         await _repo.CreateAsync(title);
 
         // Act
-        var result = await _repo.GetTitlesLinkedToContentAsync(content.Id);
+        var result = await _repo.GetPathsLinkedToContentAsync(content.Id);
 
         // Assert
         Assert.NotNull(result);
@@ -64,7 +64,7 @@ public class IndexedPathRepositoryTest
         await _hashedContentRepository.CreateAsync(content);
 
         // Act
-        var result = await _repo.GetTitlesLinkedToContentAsync(content.Id);
+        var result = await _repo.GetPathsLinkedToContentAsync(content.Id);
 
         // Assert
         Assert.NotNull(result);

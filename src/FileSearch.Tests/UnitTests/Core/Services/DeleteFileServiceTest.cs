@@ -67,7 +67,7 @@ public class DeleteFileServiceTest
         
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync([title]);
 
         _esRepo.Setup(r => r.DeleteFileAsync(It.IsAny<string>()));
@@ -91,7 +91,7 @@ public class DeleteFileServiceTest
         
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync(new List<IndexedPath>());
 
         // Act
@@ -111,7 +111,7 @@ public class DeleteFileServiceTest
         
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync([title]);
 
         _esRepo.Setup(r => r.DeleteFileAsync(It.IsAny<string>()));
@@ -128,7 +128,7 @@ public class DeleteFileServiceTest
         Assert.Equal(AppErrors.FileDeletionFailed, result.Error);
     }
     
-    // ----- DeleteTitleAsync -----
+    // ----- DeletePathAsync -----
     [Fact]
     public async Task DeleteTitleAsync_MultipleLinkedtitlesSuccess()
     {
@@ -139,10 +139,10 @@ public class DeleteFileServiceTest
         
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync([title, title2]);
         
-        _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.FilePath));
+        _esRepo.Setup(r => r.DeletePathAsync(It.IsAny<string>(), title.FilePath));
         _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
 
         // Act
@@ -161,7 +161,7 @@ public class DeleteFileServiceTest
         
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync(new List<IndexedPath>());
         
         // Act
@@ -181,10 +181,10 @@ public class DeleteFileServiceTest
         
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>()))
             .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.GetTitlesLinkedToContentAsync(It.IsAny<Guid>()))
+        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(It.IsAny<Guid>()))
             .ReturnsAsync([title]);
         
-        _esRepo.Setup(r => r.DeleteTitleAsync(It.IsAny<string>(), title.FilePath));
+        _esRepo.Setup(r => r.DeletePathAsync(It.IsAny<string>(), title.FilePath));
         _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
         _titleRepo.Setup(r => r.DeleteMultipleAsync(It.IsAny<List<IndexedPath>>()));
         _contentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));

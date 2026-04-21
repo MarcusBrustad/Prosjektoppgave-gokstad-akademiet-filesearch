@@ -7,7 +7,7 @@ public class FilesearchDbContext(DbContextOptions<FilesearchDbContext> options) 
 {
     public DbSet<HashedContent> HashedContents { get; set; }
     public DbSet<IndexedPath> IndexedPaths { get; set; }
-    public DbSet<IndexedPath> LinkedPaths { get; set; }
+    public DbSet<NotIndexedPath> NotIndexedPaths { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,7 +25,7 @@ public class FilesearchDbContext(DbContextOptions<FilesearchDbContext> options) 
         
         // -- IndexedPaths --
         modelBuilder.Entity<IndexedPath>()
-            .ToTable("LinkedPaths");
+            .ToTable("IndexedPaths");
         modelBuilder.Entity<IndexedPath>()
             .HasIndex(f => f.FilePath)
             .IsUnique();

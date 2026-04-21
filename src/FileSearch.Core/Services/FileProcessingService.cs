@@ -58,12 +58,12 @@ public class FileProcessingService(
         if (indexed is null)
             return await RollbackFullFileAsync(hashedContent, fileName, AppErrors.IndexFailed, title, s3Key);
         
-        return FileProcessedDto.FromTitle(title);
+        return FileProcessedDto.FromIndexedPath(title);
     }
     
     private async Task<Result<FileProcessedDto>> ProcessOnlyTitle(HashedContent hashedContent, FileData file)
     {
-        var linkedTitles = await indexedPathRepository.GetTitlesLinkedToContentAsync(hashedContent.Id);
+        var linkedTitles = await indexedPathRepository.GetPathsLinkedToContentAsync(hashedContent.Id);
         if (linkedTitles.Any(t => t.FilePath == file.FileName))
             return AppErrors.DuplicateFile;
 
@@ -76,7 +76,7 @@ public class FileProcessingService(
         if (!titleAddedToIndex)
             return await RollbackTitleAsync(addedTitle, AppErrors.IndexFailed);
 
-        return FileProcessedDto.FromTitle(addedTitle);
+        return FileProcessedDto.FromIndexedPath(addedTitle);
     }
 
     private async Task<IndexedPath?> AddTitleToDb(string fileName, Guid hashedContentId)
@@ -103,7 +103,7 @@ public class FileProcessingService(
     {
         try
         {
-            await esRepository.AddTitleAsync(hashedContentId, titleName);
+            await esRepository.AddPathAsync(hashedContentId, titleName);
             return true;
         }
         catch (Exception ex)

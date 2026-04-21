@@ -8,14 +8,14 @@ namespace FileSearch.Core.Repository;
 public class IndexedPathRepository(FilesearchDbContext dbContext)
     : BaseRepository<IndexedPath>(dbContext), IIndexedPathRepository
 {
-    public async Task<IEnumerable<IndexedPath>> GetTitlesLinkedToContentAsync(Guid contentHashId)
+    public async Task<IEnumerable<IndexedPath>> GetPathsLinkedToContentAsync(Guid contentHashId)
     {
         return await DbContext.IndexedPaths.Where(t => t.HashedContentId == contentHashId).ToListAsync();
     }
 
-    public async Task DeleteMultipleAsync(IEnumerable<IndexedPath> titles)
+    public async Task DeleteMultipleAsync(IEnumerable<IndexedPath> paths)
     {
-        DbContext.IndexedPaths.RemoveRange(titles);
+        DbContext.IndexedPaths.RemoveRange(paths);
         await DbContext.SaveChangesAsync();
     }
 
