@@ -4,6 +4,6 @@ namespace FileSearch.Core.Services.Interfaces;
 
 public interface IDeleteFileService
 {
-    Task<Result> DeleteTitleAsync(string s3Key, string fileName);
+    Task<Result> DeleteFilePathAsync(string s3Key, string path);
     Task<Result> DeleteFileAsync(string s3Key);
 }

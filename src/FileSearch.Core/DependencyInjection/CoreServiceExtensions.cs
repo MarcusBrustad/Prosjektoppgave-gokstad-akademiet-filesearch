@@ -32,7 +32,7 @@ public static class CoreServiceExtensions
             
             services.AddScoped<IHashedContentRepository, HashedContentRepository>();
             services.AddScoped<IElasticsearchFileRepository, ElasticsearchFileRepository>();
-            services.AddScoped<ITitleRepository, TitleRepository>();
+            services.AddScoped<IIndexedPathRepository, IndexedPathRepository>();
             services.AddScoped<IFilesearchService, FilesearchService>();
             services.AddScoped<IFileProcessingService, FileProcessingService>();
             services.AddScoped<IDeleteFileService, DeleteFileService>();
@@ -96,6 +96,18 @@ public static class CoreServiceExtensions
 
             services.AddSingleton(new ElasticsearchClient(settings));
             
+            return services;
+        }
+
+        public IServiceCollection AddIndexingOptions(IConfiguration configuration)
+        {
+            return services.AddIndexingOptions(options => 
+                configuration.GetSection(IndexingOptions.SectionName).Bind(options));
+        }
+        
+        public IServiceCollection AddIndexingOptions(Action<IndexingOptions> configureOptions)
+        {
+            services.Configure<IndexingOptions>(configureOptions);
             return services;
         }
     }
