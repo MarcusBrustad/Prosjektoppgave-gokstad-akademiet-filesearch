@@ -20,7 +20,7 @@ public class FileProcessingService(
     {
         try
         {
-            var entryPath = await indexedPathRepository.GetByPath(file.FilePath);
+            var entryPath = await indexedPathRepository.GetByPathAsync(file.FilePath);
             if (entryPath != null)
             {
                 if (entryPath.LastWriteTime == File.GetLastWriteTime(file.FilePath))
