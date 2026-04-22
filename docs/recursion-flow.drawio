@@ -30,16 +30,13 @@
             <mxPoint x="-19" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;curved=1;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-11" target="eRvimBn7g1FPgwHL9uv3-19">
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-55" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-11" target="eRvimBn7g1FPgwHL9uv3-54">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-24" value="Yes" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="eRvimBn7g1FPgwHL9uv3-21">
-          <mxGeometry y="2" relative="1" as="geometry">
-            <mxPoint x="-30" y="-8" as="offset" />
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-58" value="Yes" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="eRvimBn7g1FPgwHL9uv3-55">
+          <mxGeometry x="-0.2" y="1" relative="1" as="geometry">
+            <mxPoint y="-19" as="offset" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;curved=1;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-11" target="eRvimBn7g1FPgwHL9uv3-20">
-          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-11" value="Stack&amp;nbsp;&lt;span style=&quot;background-color: initial;&quot;&gt;&amp;gt; 0&lt;/span&gt;" style="rhombus;whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
           <mxGeometry x="200" y="430" width="80" height="80" as="geometry" />
@@ -47,22 +44,22 @@
         <mxCell id="eRvimBn7g1FPgwHL9uv3-13" value="Stop" style="ellipse;whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
           <mxGeometry x="200" y="610" width="80" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-19" target="eRvimBn7g1FPgwHL9uv3-11">
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-19" target="eRvimBn7g1FPgwHL9uv3-11">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="414" y="390" />
-              <mxPoint x="260" y="390" />
+              <mxPoint x="600" y="400" />
+              <mxPoint x="260" y="400" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-19" value="Foreach Dir in c push to stack" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
-          <mxGeometry x="354" y="440" width="120" height="60" as="geometry" />
+          <mxGeometry x="540" y="440" width="120" height="60" as="geometry" />
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-20" target="eRvimBn7g1FPgwHL9uv3-44">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-20" value="Foreach enumerate file in dir" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
-          <mxGeometry x="380" y="550" width="120" height="60" as="geometry" />
+          <mxGeometry x="566" y="550" width="120" height="60" as="geometry" />
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-47" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-44" target="eRvimBn7g1FPgwHL9uv3-46">
           <mxGeometry relative="1" as="geometry" />
@@ -81,29 +78,38 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-44" value="Ext ok?" style="rhombus;whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
-          <mxGeometry x="540" y="540" width="80" height="80" as="geometry" />
+          <mxGeometry x="726" y="540" width="80" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-46" target="eRvimBn7g1FPgwHL9uv3-11">
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-61" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-46" target="eRvimBn7g1FPgwHL9uv3-11">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="580" y="390" />
-              <mxPoint x="260" y="390" />
+              <mxPoint x="766" y="400" />
+              <mxPoint x="260" y="400" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-46" value="Add To Not Indexed db" style="whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
-          <mxGeometry x="520" y="440" width="120" height="60" as="geometry" />
+          <mxGeometry x="706" y="440" width="120" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-48" target="eRvimBn7g1FPgwHL9uv3-11">
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-48" target="eRvimBn7g1FPgwHL9uv3-11">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="720" y="390" />
-              <mxPoint x="260" y="390" />
+              <mxPoint x="906" y="400" />
+              <mxPoint x="260" y="400" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="eRvimBn7g1FPgwHL9uv3-48" value="IndexFile&lt;div&gt;See process&amp;nbsp;&lt;/div&gt;&lt;div&gt;diagram&lt;/div&gt;" style="whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
-          <mxGeometry x="660" y="550" width="120" height="60" as="geometry" />
+          <mxGeometry x="846" y="550" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-54" target="eRvimBn7g1FPgwHL9uv3-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;curved=1;" edge="1" parent="WIyWlLk6GJQsqaUBKTNV-1" source="eRvimBn7g1FPgwHL9uv3-54" target="eRvimBn7g1FPgwHL9uv3-20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-54" value="currentDir = stack.Pop()" style="whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
+          <mxGeometry x="340" y="440" width="120" height="60" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
