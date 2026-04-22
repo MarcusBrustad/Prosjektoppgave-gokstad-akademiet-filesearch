@@ -6,5 +6,6 @@ public interface IIndexedPathRepository : IBaseRepository<IndexedPath>
 {
     Task<IEnumerable<IndexedPath>> GetPathsLinkedToContentAsync(Guid contentHashId);
     Task DeleteMultipleAsync(IEnumerable<IndexedPath> paths);
-    Task<IndexedPath?> GetByPath(string filePath);
+    Task<IndexedPath?> GetByPathAsync(string filePath);
+    Task<List<IndexedPath>> GetByBasePathAsync(string basePath);
 }

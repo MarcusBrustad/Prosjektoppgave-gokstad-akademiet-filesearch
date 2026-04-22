@@ -19,8 +19,13 @@ public class IndexedPathRepository(FilesearchDbContext dbContext)
         await DbContext.SaveChangesAsync();
     }
 
-    public async Task<IndexedPath?> GetByPath(string filePath)
+    public async Task<IndexedPath?> GetByPathAsync(string filePath)
     {
         return await DbContext.IndexedPaths.FirstOrDefaultAsync(iP => iP.FilePath == filePath);
+    }
+
+    public async Task<List<IndexedPath>> GetByBasePathAsync(string basePath)
+    {
+        return await DbContext.IndexedPaths.Where(p => p.FilePath.StartsWith(basePath)).ToListAsync();
     }
 }
