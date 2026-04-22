@@ -24,7 +24,7 @@ public class DeletionWorker(ILogger<DeletionWorker> logger,
         {
             if (logger.IsEnabled(LogLevel.Debug))
                 logger.LogDebug("Queuing file for deletion {FilePath}", e.FullPath);
-            channel.Writer.TryWrite(e.FullPath);
+            channel.Writer.TryWrite(NormalizePath(e.FullPath));
         };
 
         watcher.EnableRaisingEvents = true;
@@ -33,5 +33,12 @@ public class DeletionWorker(ILogger<DeletionWorker> logger,
         {
             await delFileService.DeleteFileAsync(path);
         }
+    }
+
+    private string NormalizePath(string path)
+    {
+        if (_options.TargetExtensions.Any(path.EndsWith))
+            return path;
+        return Path.TrimEndingDirectorySeparator(path) + Path.DirectorySeparatorChar;
     }
 }
