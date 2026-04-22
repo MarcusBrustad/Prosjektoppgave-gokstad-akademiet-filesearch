@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace FileSearch.Worker;
 
-public class Worker(ILogger<Worker> logger,
+public class IndexingWorker(ILogger<IndexingWorker> logger,
     IFileProcessingService processingService,
     IOptions<IndexingOptions> indexingOptions) : BackgroundService
 {
@@ -16,7 +16,7 @@ public class Worker(ILogger<Worker> logger,
         {
             if (logger.IsEnabled(LogLevel.Information))
             {
-                logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
+                logger.LogInformation("IndexingWorker running at: {time}", DateTimeOffset.Now);
             }
             await WalkAndProcessDirectory(stoppingToken);
 
