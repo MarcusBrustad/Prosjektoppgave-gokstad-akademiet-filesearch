@@ -14,6 +14,15 @@ public record FileProcessedDto
         FilePath = indexedPath.FilePath;
         ProcessedAt = DateTime.UtcNow;
     }
+    
+    private FileProcessedDto(string filePath)
+    {
+        Id = Guid.Empty;
+        FilePath = filePath;
+        ProcessedAt = DateTime.UtcNow;
+    }
+    
+    public static FileProcessedDto Unchanged(string filePath) => new(filePath);
 
     public static FileProcessedDto FromIndexedPath(IndexedPath indexedPath) =>
         new(indexedPath);
