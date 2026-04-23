@@ -1,8 +1,9 @@
-﻿using FileSearch.Web.Models;
+﻿using FileSearch.Web.Common;
+using FileSearch.Web.Models;
 
 namespace FileSearch.Web.Services;
 
 public interface IFilesearchApiClient
 {
-    Task<FilesearchResult> GetFilesearch(string query, CancellationToken ct = default);
+    Task<Result<FilesearchResult>> GetFilesearch(string query, CancellationToken ct = default);
 }
