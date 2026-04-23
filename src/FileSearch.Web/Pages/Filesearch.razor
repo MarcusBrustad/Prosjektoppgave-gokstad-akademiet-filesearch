@@ -1,0 +1,47 @@
+﻿@page "/Filesearch"
+
+<PageTitle>Search in indexed files</PageTitle>
+
+<div class="container py-4">
+    <h2 class="mb-4">File Search</h2>
+
+    <div class="input-group mb-4">
+        <input class="form-control" placeholder="Search..." @bind="_query" @bind:event="oninput" @onkeydown="@(async e => { if (e.Key == "Enter") await Search(); })" />
+        <button class="btn btn-primary" @onclick="Search" disabled="@_loading">
+            @if (_loading)
+            {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            Search
+        </button>
+    </div>
+
+    @if (_result is not null)
+    {
+        @if (!_result.IsSuccess)
+        {
+            <div class="alert alert-danger">@_result.ErrorMessage</div>
+        }
+        else if (_result.Value?.Paths.Count == 0)
+        {
+            <div class="alert alert-info">No results found.</div>
+        }
+        else
+        {
+            <ul class="list-group">
+                @for (var i = 0; i < _result.Value!.Paths.Count; i++)
+                {
+                    var path = _result.Value.Paths[i];
+                    var highlight = i < _result.Value.Highlights.Count ? _result.Value.Highlights[i] : null;
+                    <li class="list-group-item">
+                        @if (highlight is not null)
+                        {
+                            <div>@highlight</div>
+                        }
+                        <small class="text-muted text-break">@path</small>
+                    </li>
+                }
+            </ul>
+        }
+    }
+</div>
