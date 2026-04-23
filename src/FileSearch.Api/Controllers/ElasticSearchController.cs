@@ -13,18 +13,18 @@ public class ElasticSearchController(
     : ApiControllerBase
 {
 
-    [HttpPost]
-    public async Task<IActionResult> UploadFileAsync([FromForm] IFormFile file)
-    {
-        if (file.Length == 0)
-            return HandleFailure(AppErrors.InvalidFile);
-        FileData fileContent = FileData.Create(file.FileName, file.OpenReadStream(), file.ContentType);
-        
-        var result = await processingService.ProcessIncomingFileAsync(fileContent);
-        return result.IsSuccess
-            ? Ok(result.Value)
-            : HandleFailure(result);
-    }
+    // [HttpPost]
+    // public async Task<IActionResult> UploadFileAsync([FromForm] IFormFile file)
+    // {
+    //     if (file.Length == 0)
+    //         return HandleFailure(AppErrors.InvalidFile);
+    //     FileData fileContent = FileData.Create(file.FileName, file.OpenReadStream(), file.ContentType);
+    //     
+    //     var result = await processingService.ProcessIncomingFileAsync(fileContent);
+    //     return result.IsSuccess
+    //         ? Ok(result.Value)
+    //         : HandleFailure(result);
+    // }
 
     [HttpGet]
     public async Task<IActionResult> SearchFilesAsync([FromQuery] string query)

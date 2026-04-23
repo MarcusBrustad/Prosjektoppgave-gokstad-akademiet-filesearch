@@ -1,4 +1,4 @@
-﻿using FileSearch.Core.Database;
+using FileSearch.Core.Database;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +23,7 @@ public class HashedContentRepositoryTests
     {
         // Arrange
         var content = HashedContent.Create("abc123");
-        
+
         // Act
         var result = await _repo.CreateAsync(content);
         var exists = await _repo.GetByIdAsync(content.Id);
@@ -34,46 +34,44 @@ public class HashedContentRepositoryTests
         Assert.Equal(exists.Id, result.Id);
     }
 
-
     [Fact]
     public async Task GetByIdAsync_EntityExists()
     {
         // Arrange
-        var content =  HashedContent.Create("abc123");
-        var make = await _repo.CreateAsync(content);
-        
+        var content = HashedContent.Create("abc123");
+        await _repo.CreateAsync(content);
+
         // Act
         var result = await _repo.GetByIdAsync(content.Id);
 
         // Assert
         Assert.NotNull(result);
+        Assert.Equal(content.Id, result.Id);
     }
 
-    
     [Fact]
     public async Task GetByIdAsync_EntityDoesNotExist()
     {
         // Arrange
-        var content = HashedContent.Create("abc123");
-        
+        var nonExistentId = Guid.NewGuid();
+
         // Act
-        var result = await _repo.GetByIdAsync(content.Id);
+        var result = await _repo.GetByIdAsync(nonExistentId);
 
         // Assert
         Assert.Null(result);
     }
 
-
     [Fact]
-    public async Task GetAllAsync_EntitiesExists()
+    public async Task GetAllAsync_EntitiesExist()
     {
         // Arrange
         var content1 = HashedContent.Create("abc123");
         await _repo.CreateAsync(content1);
-        
+
         var content2 = HashedContent.Create("abc124");
         await _repo.CreateAsync(content2);
-        
+
         // Act
         var result = await _repo.GetAllAsync();
 
@@ -82,10 +80,12 @@ public class HashedContentRepositoryTests
         Assert.Equal(2, result.Count());
     }
 
-
     [Fact]
-    public async Task GetAllAsync_EntitiesDoesNotExist()
+    public async Task GetAllAsync_EntitiesDoNotExist()
     {
+        // Arrange
+        // (empty database)
+
         // Act
         var result = await _repo.GetAllAsync();
 
@@ -93,7 +93,6 @@ public class HashedContentRepositoryTests
         Assert.NotNull(result);
         Assert.Empty(result);
     }
-    
 
     [Fact]
     public async Task DeleteAsync_EntityDeleted()
@@ -110,7 +109,6 @@ public class HashedContentRepositoryTests
         Assert.Null(exists);
     }
 
-
     [Fact]
     public async Task GetHashedContentByHash_EntityExists()
     {
@@ -123,19 +121,20 @@ public class HashedContentRepositoryTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(content, result);
+        Assert.Equal(content.Id, result.Id);
+        Assert.Equal(content.ContentHash, result.ContentHash);
     }
 
-
     [Fact]
-    public async Task GetHashedContentByHash_EntityDoesNotExists()
+    public async Task GetHashedContentByHash_EntityDoesNotExist()
     {
-        
+        // Arrange
+        // (empty database)
+
         // Act
         var result = await _repo.GetHashedContentByHash("abc123");
 
         // Assert
         Assert.Null(result);
     }
-
 }
