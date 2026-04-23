@@ -27,6 +27,9 @@ public class FileProcessingService(
                     return FileProcessedDto.Unchanged(file.FilePath);
                 using var stream = File.OpenRead(file.FilePath);
                 var contentHash = await HashContent(stream);
+                var existingHash = await hashedContentRepository.GetByIdAsync(entryPath.HashedContentId);
+                if (existingHash?.ContentHash == contentHash)
+                    return FileProcessedDto.Unchanged(file.FilePath);
                 return await ProcessReindexAsync(entryPath, file, contentHash);
             }
             using var newStream = File.OpenRead(file.FilePath);
@@ -204,8 +207,14 @@ public class FileProcessingService(
         var linkedPaths = await indexedPathRepository.GetPathsLinkedToContentAsync(entryPath.HashedContentId);
         if (linkedPaths.Count() > 1)
         {
-            await indexedPathRepository.DeleteMultipleAsync(linkedPaths);
-            return await ProcessFullFile(file, contentHash);
+            await indexedPathRepository.DeleteAsync(entryPath);
+            var removePathFromIndex =
+                await RemovePathFromIndexAsync(entryPath.HashedContentId.ToString(), entryPath.FilePath);
+            if (!removePathFromIndex)
+            {
+               return await RollbackPathAsync(entryPath, AppErrors.FileDeletionFailed);
+            }
+            return await ProcessFullFile(file, contentHash); 
         }
 
         var hashedContent = await hashedContentRepository.GetByIdAsync(entryPath.HashedContentId);
@@ -214,7 +223,8 @@ public class FileProcessingService(
         var updated = hashedContent with { ContentHash = contentHash };
         
         await hashedContentRepository.UpdateAsync(updated);
-        
+        var updatedPath = entryPath with { LastWriteTime = File.GetLastWriteTime(file.FilePath) };
+        await indexedPathRepository.UpdateAsync(updatedPath);
         using var stream = File.OpenRead(file.FilePath);
         var textContent = await GetContentString(stream);
 
@@ -222,8 +232,26 @@ public class FileProcessingService(
 
         var indexed = await AddFileToIndex(esFile);
         if (indexed is null)
+        {
+            await hashedContentRepository.UpdateAsync(hashedContent);
+            await indexedPathRepository.UpdateAsync(entryPath);
             return AppErrors.IndexFailed;
-
+        }
         return FileProcessedDto.FromIndexedPath(entryPath);
     }
+
+    private async Task<bool> RemovePathFromIndexAsync(string contentId, string path)
+    {
+        try
+        {
+            await esRepository.DeletePathAsync(contentId, path);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error removing file path {FilePath} from index", path);
+            return false;
+        }
+    }
+
 }
