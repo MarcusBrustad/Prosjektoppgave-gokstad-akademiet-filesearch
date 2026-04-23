@@ -29,7 +29,11 @@ public class FileProcessingService(
                 var contentHash = await HashContent(stream);
                 var existingHash = await hashedContentRepository.GetByIdAsync(entryPath.HashedContentId);
                 if (existingHash?.ContentHash == contentHash)
-                    return FileProcessedDto.Unchanged(file.FilePath);
+                {
+                    var updatedPath = entryPath with { LastWriteTime = File.GetLastWriteTime(file.FilePath) };
+                    await indexedPathRepository.UpdateAsync(updatedPath);
+                    return FileProcessedDto.FromIndexedPath(updatedPath);
+                }
                 return await ProcessReindexAsync(entryPath, file, contentHash);
             }
             using var newStream = File.OpenRead(file.FilePath);
@@ -237,7 +241,7 @@ public class FileProcessingService(
             await indexedPathRepository.UpdateAsync(entryPath);
             return AppErrors.IndexFailed;
         }
-        return FileProcessedDto.FromIndexedPath(entryPath);
+        return FileProcessedDto.FromIndexedPath(updatedPath);
     }
 
     private async Task<bool> RemovePathFromIndexAsync(string contentId, string path)
