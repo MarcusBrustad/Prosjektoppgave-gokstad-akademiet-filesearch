@@ -25,7 +25,9 @@ public class FileProcessingService(
             {
                 if (entryPath.LastWriteTime == File.GetLastWriteTime(file.FilePath))
                     return FileProcessedDto.Unchanged(file.FilePath);
+                
                 using var stream = File.OpenRead(file.FilePath);
+                
                 var contentHash = await HashContent(stream);
                 var existingHash = await hashedContentRepository.GetByIdAsync(entryPath.HashedContentId);
                 if (existingHash?.ContentHash == contentHash)
@@ -36,6 +38,7 @@ public class FileProcessingService(
                 }
                 return await ProcessReindexAsync(entryPath, file, contentHash);
             }
+            
             using var newStream = File.OpenRead(file.FilePath);
             var newContentHash = await HashContent(newStream);
 
