@@ -9,7 +9,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
 {
     public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {
-        var response = await es.IndexAsync(document, x => x.Id(document.Id));
+        var response = await es.IndexAsync(document, i => i.Id(document.Id));
         return response.IsValidResponse
             ? document
             : throw new Exception("Could not index file");
