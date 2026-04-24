@@ -44,12 +44,13 @@ public class IndexingWorker(ILogger<IndexingWorker> logger,
                     var ext = Path.GetExtension(file);
                     if (!targetExtensions.Contains(ext))
                     {
-                        //TODO: FileProcessingService add path to NotIndexedPath db.
+                        await processingService.FileNotIndexedAsync(file, NotIndexedPathType.File,
+                            FailureReason.UnsupportedExtension);
                         continue;
                     }
 
                     await processingService.ProcessIncomingFileAsync(FileData.Create(file));
-
+                    
                 }
 
                 if (!recursive)
@@ -60,7 +61,8 @@ public class IndexingWorker(ILogger<IndexingWorker> logger,
             catch (UnauthorizedAccessException ex)
             {
                 logger.LogError(ex, "No Access to Directory");
-                //TODO: do method from service to add to NotIndexed db table with type Directory.
+                await processingService.FileNotIndexedAsync(currentDir, NotIndexedPathType.Directory,
+                    FailureReason.UnauthorizedAccess);
             }
 
             await Task.Yield();
