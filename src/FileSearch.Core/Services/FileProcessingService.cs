@@ -163,7 +163,7 @@ public class FileProcessingService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error indexing file with content hash {ContentHash}", file.HashedContentId);
+            logger.LogError(ex, "Error indexing file with content hash {ContentHash}", file.Id);
             return null;
         }
     }

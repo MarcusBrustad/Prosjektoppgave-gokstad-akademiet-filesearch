@@ -5,6 +5,7 @@ namespace FileSearch.Core.Database;
 
 public class FilesearchDbContextFactory :IDesignTimeDbContextFactory<FilesearchDbContext>
 {
+    //TODO: Remove before hand in
     public FilesearchDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<FilesearchDbContext>();

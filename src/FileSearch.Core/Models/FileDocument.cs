@@ -5,18 +5,16 @@ namespace FileSearch.Core.Models;
 public class FileDocument
 {
     
-    public Guid Id { get; set; } 
+    public string Id { get; set; } 
     [JsonPropertyName("paths")] public List<string> FilePaths { get; set; } 
     [JsonPropertyName("innhold")] public string Content { get; set; }
-    [JsonPropertyName("hashed_content_id")] public string HashedContentId { get; set; } 
     public DateOnly UploadedAt { get; set; } 
      
 
     private FileDocument(List<string> filePaths, string content, string hashedContentId)
     {
-        Id = Guid.NewGuid();
+        Id = hashedContentId;
         Content = content;
-        HashedContentId = hashedContentId;
         UploadedAt = DateOnly.FromDateTime(DateTime.UtcNow);
         FilePaths = filePaths;
     }

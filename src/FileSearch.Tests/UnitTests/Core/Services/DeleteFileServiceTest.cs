@@ -31,7 +31,7 @@ public class DeleteFileServiceTest
     public async Task DeleteFileAsync_PathNotInDb_ReturnsSuccess()
     {
         // Arrange
-        _pathRepo.Setup(r => r.GetByPathAsync(It.IsAny<string>())).ReturnsAsync((IndexedPath?)null);
+        _pathRepo.Setup(r => r.GetByBasePathAsync(It.IsAny<string>())).ReturnsAsync([]);
 
         // Act
         var result = await _sut.DeleteFileAsync("test.txt");
@@ -48,7 +48,7 @@ public class DeleteFileServiceTest
         var content = CreateContent();
         var path = CreatePath(content.Id);
 
-        _pathRepo.Setup(r => r.GetByPathAsync(path.FilePath)).ReturnsAsync(path);
+        _pathRepo.Setup(r => r.GetByBasePathAsync(path.FilePath)).ReturnsAsync([path]);
         _contentRepo.Setup(r => r.GetByIdAsync(content.Id)).ReturnsAsync(content);
         _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([path]);
 
@@ -70,7 +70,7 @@ public class DeleteFileServiceTest
         var path1 = CreatePath(content.Id, "file1.txt");
         var path2 = CreatePath(content.Id, "file2.txt");
 
-        _pathRepo.Setup(r => r.GetByPathAsync(path1.FilePath)).ReturnsAsync(path1);
+        _pathRepo.Setup(r => r.GetByBasePathAsync(path1.FilePath)).ReturnsAsync([path1]);
         _contentRepo.Setup(r => r.GetByIdAsync(content.Id)).ReturnsAsync(content);
         _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([path1, path2]);
 
@@ -91,7 +91,7 @@ public class DeleteFileServiceTest
         // Arrange
         var path = CreatePath(Guid.NewGuid());
 
-        _pathRepo.Setup(r => r.GetByPathAsync(path.FilePath)).ReturnsAsync(path);
+        _pathRepo.Setup(r => r.GetByBasePathAsync(path.FilePath)).ReturnsAsync([path]);
         _contentRepo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>())).ReturnsAsync((HashedContent?)null);
 
         // Act
@@ -106,7 +106,7 @@ public class DeleteFileServiceTest
     public async Task DeleteFileAsync_ExceptionThrown_ReturnsFileDeletionFailed()
     {
         // Arrange
-        _pathRepo.Setup(r => r.GetByPathAsync(It.IsAny<string>()))
+        _pathRepo.Setup(r => r.GetByBasePathAsync(It.IsAny<string>()))
             .ThrowsAsync(new Exception("DB error"));
 
         // Act
