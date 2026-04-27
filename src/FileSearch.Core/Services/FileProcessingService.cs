@@ -12,6 +12,7 @@ public class FileProcessingService(
     IHashedContentRepository hashedContentRepository,
     IElasticsearchFileRepository esRepository,
     IIndexedPathRepository indexedPathRepository,
+    INotIndexedPathRepository notIndexedPathRepository,
     ILogger<FileProcessingService> logger)
     : IFileProcessingService
 {
@@ -23,79 +24,90 @@ public class FileProcessingService(
             var entryPath = await indexedPathRepository.GetByPathAsync(file.FilePath);
             if (entryPath != null)
             {
-                if (entryPath.LastWriteTime == File.GetLastWriteTime(file.FilePath))
+                if (entryPath.LastWriteTime == File.GetLastWriteTimeUtc(file.FilePath))
                     return FileProcessedDto.Unchanged(file.FilePath);
                 
                 using var stream = File.OpenRead(file.FilePath);
                 
-                var contentHash = await HashContent(stream);
+                var contentHash = await HashContentAsync(stream);
                 var existingHash = await hashedContentRepository.GetByIdAsync(entryPath.HashedContentId);
-                if (existingHash?.ContentHash == contentHash)
-                {
-                    var updatedPath = entryPath with { LastWriteTime = File.GetLastWriteTime(file.FilePath) };
-                    await indexedPathRepository.UpdateAsync(updatedPath);
-                    return FileProcessedDto.FromIndexedPath(updatedPath);
-                }
-                return await ProcessReindexAsync(entryPath, file, contentHash);
+                
+                if (existingHash?.ContentHash != contentHash)
+                    return await ProcessReindexAsync(entryPath, file, contentHash);
+                
+                var updatedPath = entryPath with { LastWriteTime = File.GetLastWriteTimeUtc(file.FilePath) };
+                await indexedPathRepository.UpdateAsync(updatedPath);
+                return FileProcessedDto.FromIndexedPath(updatedPath);
             }
             
             using var newStream = File.OpenRead(file.FilePath);
-            var newContentHash = await HashContent(newStream);
+            var newContentHash = await HashContentAsync(newStream);
 
             var existingContent = await hashedContentRepository.GetHashedContentByHash(newContentHash);
             if (existingContent is not null)
-            {
-                return await ProcessOnlyPath(existingContent, file);
-            }
-
-            return await ProcessFullFile(file, newContentHash);
+                return await ProcessOnlyPathAsync(existingContent, file);
+            
+            return await ProcessFullFileAsync(file, newContentHash);
         
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error processing file {File}", file.FilePath);
+            await FileNotIndexedAsync(file.FilePath, NotIndexedPathType.File, FailureReason.FileProcessingFailed);
             return AppErrors.FileProcessingFailed;
         }
     }
 
 
-    private async Task<Result<FileProcessedDto>> ProcessFullFile(FileData file, string contentHash)
+    private async Task<Result<FileProcessedDto>> ProcessFullFileAsync(FileData file, string contentHash)
     {
         using var stream = File.OpenRead(file.FilePath);
-        var textContent = await GetContentString(stream);
-        var hashedContent = await AddHashedContentToDb(contentHash);
+        var textContent = await GetContentStringAsync(stream);
+        var hashedContent = await AddHashedContentToDbAsync(contentHash);
         
-        var indexedPath= await AddFilePathToDb(file.FilePath, File.GetLastWriteTime(file.FilePath), hashedContent.Id);
+        var indexedPath= await AddFilePathToDbAsync(file.FilePath, File.GetLastWriteTimeUtc(file.FilePath), hashedContent.Id);
         if (indexedPath is null)
+        {
+            await FileNotIndexedAsync(file.FilePath, NotIndexedPathType.File, 
+                FailureReason.FileProcessingFailed);
             return await RollbackFullFileAsync(hashedContent, AppErrors.FileProcessingFailed);
+        }
         
         var esFile = FileDocument.Create([file.FilePath], textContent, hashedContent.Id.ToString());        
-        var indexed = await AddFileToIndex(esFile);
+        var indexed = await AddFileToIndexAsync(esFile);
         if (indexed is null)
+        {
+            await FileNotIndexedAsync(file.FilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
             return await RollbackFullFileAsync(hashedContent, AppErrors.IndexFailed, indexedPath);
-        
+        }   
         return FileProcessedDto.FromIndexedPath(indexedPath);
     }
     
-    private async Task<Result<FileProcessedDto>> ProcessOnlyPath(HashedContent hashedContent, FileData file)
+    private async Task<Result<FileProcessedDto>> ProcessOnlyPathAsync(HashedContent hashedContent, FileData file)
     {
         var linkedPaths = await indexedPathRepository.GetPathsLinkedToContentAsync(hashedContent.Id);
         if (linkedPaths.Any(t => t.FilePath == file.FilePath))
             return AppErrors.DuplicateFile;
 
-        var addedPath = await AddFilePathToDb(file.FilePath, File.GetLastWriteTime(file.FilePath),hashedContent.Id);
+        var addedPath = await AddFilePathToDbAsync(file.FilePath, File.GetLastWriteTimeUtc(file.FilePath),hashedContent.Id);
         if (addedPath is null)
+        {
+            await FileNotIndexedAsync(file.FilePath, NotIndexedPathType.File, 
+                FailureReason.FileProcessingFailed);
             return AppErrors.FileProcessingFailed;
-
-        var pathAddedToIndex = await AddPathToIndexedFile($"{hashedContent.Id}",
+        }
+        var pathAddedToIndex = await AddPathToIndexedFileAsync($"{hashedContent.Id}",
             addedPath.FilePath);
         if (!pathAddedToIndex)
+        {
+            await FileNotIndexedAsync(addedPath.FilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
             return await RollbackPathAsync(addedPath, AppErrors.IndexFailed);
+        }
 
         return FileProcessedDto.FromIndexedPath(addedPath);
     }
 
-    private async Task<IndexedPath?> AddFilePathToDb(string filePath, DateTime lastWriteTime, Guid hashedContentId)
+    private async Task<IndexedPath?> AddFilePathToDbAsync(string filePath, DateTime lastWriteTime, Guid hashedContentId)
     {
         try
         {
@@ -109,13 +121,27 @@ public class FileProcessingService(
         }
     }
 
-    private async Task<HashedContent> AddHashedContentToDb(string contentHash)
+    public async Task<NotIndexedPath?> FileNotIndexedAsync(string filePath, NotIndexedPathType type, FailureReason reason)
+    {
+        try
+        {
+            var pathData = NotIndexedPath.Create(filePath, type, reason);
+            return await notIndexedPathRepository.CreateAsync(pathData);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error processing file {FileName}", filePath);
+            return null;
+        }
+    }
+
+    private async Task<HashedContent> AddHashedContentToDbAsync(string contentHash)
     {
         var hashedContentData = HashedContent.Create(contentHash);
         return await hashedContentRepository.CreateAsync(hashedContentData);
     }
 
-    private async Task<bool> AddPathToIndexedFile(string hashedContentId, string newPath)
+    private async Task<bool> AddPathToIndexedFileAsync(string hashedContentId, string newPath)
     {
         try
         {
@@ -129,7 +155,7 @@ public class FileProcessingService(
         }
     }
 
-    private async Task<FileDocument?> AddFileToIndex(FileDocument file)
+    private async Task<FileDocument?> AddFileToIndexAsync(FileDocument file)
     {
         try
         {
@@ -146,22 +172,30 @@ public class FileProcessingService(
         HashedContent hashedContent, Result<FileProcessedDto> failureResult,
         IndexedPath? filePath = null)
     {
-        var deleted = await DeleteFullFile(hashedContent, filePath);
+        var deleted = await DeleteFullFileAsync(hashedContent, filePath);
         if (!deleted)
+        {
             logger.LogError("Rollback failed for file {FileName}", filePath);
+            if (filePath != null)
+                await FileNotIndexedAsync(filePath.FilePath, NotIndexedPathType.File,
+                    FailureReason.RollbackFailed);
+        }
         return deleted ? failureResult : AppErrors.RollbackFailed;
     }
 
     private async Task<Result<FileProcessedDto>> RollbackPathAsync(
         IndexedPath indexedPath, Result<FileProcessedDto> failureResult)
     {
-        var deleted = await DeletePathsWhereAdded(indexedPath);
+        var deleted = await DeletePathsWhereAddedAsync(indexedPath);
         if (!deleted)
+        {
             logger.LogError("Rollback failed for indexedPath {FilePath}", indexedPath.FilePath);
+            await FileNotIndexedAsync(indexedPath.FilePath, NotIndexedPathType.File, FailureReason.RollbackFailed);
+        }        
         return deleted ? failureResult : AppErrors.RollbackFailed;
     }
 
-    private async Task<bool> DeletePathsWhereAdded(IndexedPath indexedPath)
+    private async Task<bool> DeletePathsWhereAddedAsync(IndexedPath indexedPath)
     {
         try
         {
@@ -175,11 +209,11 @@ public class FileProcessingService(
         }
     }
 
-    private async Task<bool> DeleteFullFile(HashedContent hashedContent, IndexedPath? filePath = null)
+    private async Task<bool> DeleteFullFileAsync(HashedContent hashedContent, IndexedPath? filePath = null)
     {
         try
         {
-            if (filePath is not null)
+            if (filePath != null)
                 await indexedPathRepository.DeleteAsync(filePath);
 
             await hashedContentRepository.DeleteAsync(hashedContent);
@@ -192,7 +226,7 @@ public class FileProcessingService(
         }
     }
     
-    private async Task<string> HashContent(Stream stream)
+    private async Task<string> HashContentAsync(Stream stream)
     {
         using var sha256Hash = SHA256.Create();
         stream.Position = 0;
@@ -200,7 +234,7 @@ public class FileProcessingService(
         return Convert.ToHexString(hashValue);
     }
     
-    private async Task<string> GetContentString(Stream stream)
+    private async Task<string> GetContentStringAsync(Stream stream)
     {
         using var reader = new StreamReader(stream);
         
@@ -219,32 +253,39 @@ public class FileProcessingService(
                 await RemovePathFromIndexAsync(entryPath.HashedContentId.ToString(), entryPath.FilePath);
             if (!removePathFromIndex)
             {
-               return await RollbackPathAsync(entryPath, AppErrors.FileDeletionFailed);
+                await FileNotIndexedAsync(entryPath.FilePath, NotIndexedPathType.File,
+                    FailureReason.FileDeletionFailed);
+                await indexedPathRepository.CreateAsync(entryPath);
+                return AppErrors.FileDeletionFailed;
             }
-            return await ProcessFullFile(file, contentHash); 
+            return await ProcessFullFileAsync(file, contentHash); 
         }
-
         var hashedContent = await hashedContentRepository.GetByIdAsync(entryPath.HashedContentId);
         if (hashedContent is null)
+        {
+            await FileNotIndexedAsync(entryPath.FilePath, NotIndexedPathType.File, 
+                FailureReason.FileProcessingFailed);
             return AppErrors.FileProcessingFailed;
+        }
         var updated = hashedContent with { ContentHash = contentHash };
         
         await hashedContentRepository.UpdateAsync(updated);
-        var updatedPath = entryPath with { LastWriteTime = File.GetLastWriteTime(file.FilePath) };
+        var updatedPath = entryPath with { LastWriteTime = File.GetLastWriteTimeUtc(file.FilePath) };
         await indexedPathRepository.UpdateAsync(updatedPath);
         using var stream = File.OpenRead(file.FilePath);
-        var textContent = await GetContentString(stream);
+        var textContent = await GetContentStringAsync(stream);
 
         var esFile = FileDocument.Create([entryPath.FilePath], textContent, hashedContent.Id.ToString());
 
-        var indexed = await AddFileToIndex(esFile);
-        if (indexed is null)
-        {
-            await hashedContentRepository.UpdateAsync(hashedContent);
-            await indexedPathRepository.UpdateAsync(entryPath);
-            return AppErrors.IndexFailed;
-        }
-        return FileProcessedDto.FromIndexedPath(updatedPath);
+        var indexed = await AddFileToIndexAsync(esFile);
+        if (indexed != null)
+            return FileProcessedDto.FromIndexedPath(updatedPath);
+        
+        await hashedContentRepository.UpdateAsync(hashedContent);
+        await indexedPathRepository.UpdateAsync(entryPath);
+        await FileNotIndexedAsync(entryPath.FilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
+        return AppErrors.IndexFailed;
+        
     }
 
     private async Task<bool> RemovePathFromIndexAsync(string contentId, string path)
