@@ -32,7 +32,7 @@ public static class CoreServiceExtensions
             
             services.AddScoped<IHashedContentRepository, HashedContentRepository>();
             services.AddScoped<IElasticsearchFileRepository, ElasticsearchFileRepository>();
-            services.AddScoped<ITitleRepository, TitleRepository>();
+            services.AddScoped<IIndexedPathRepository, IndexedPathRepository>();
             services.AddScoped<IFilesearchService, FilesearchService>();
             services.AddScoped<IFileProcessingService, FileProcessingService>();
             services.AddScoped<IDeleteFileService, DeleteFileService>();
@@ -45,36 +45,6 @@ public static class CoreServiceExtensions
            {
                options.DefaultConnection = configuration.GetConnectionString("DefaultConnection");
            });
-        }
-
-        
-        public IServiceCollection AddS3(IConfiguration configuration)
-        {
-            return services.AddS3(options => 
-                configuration.GetSection(S3Options.SectionName).Bind(options));
-        }
-
-        public IServiceCollection AddS3(Action<S3Options> configureOptions)
-        {
-            // 1. Registrer options i DI-systemet
-            services.Configure(configureOptions);
-            
-            // 2. Vi må "bygge" en instans for å konfigurere klienten her og nå
-            var options = new S3Options();
-            configureOptions(options);
-            
-            var credentials = new BasicAWSCredentials(options.AccessKey, options.SecretKey);
-            var bucketName = options.BucketName;
-            var config = new AmazonS3Config
-            {
-                RegionEndpoint = RegionEndpoint.GetBySystemName(options.Region)
-            };
-
-            services.AddSingleton<IAmazonS3>(new AmazonS3Client(credentials, config));
-            services.AddScoped<IS3Repository>(sp =>
-                new S3Repository(sp.GetRequiredService<AmazonS3Client>(), bucketName));
-            
-            return services;
         }
 
 
@@ -96,6 +66,18 @@ public static class CoreServiceExtensions
 
             services.AddSingleton(new ElasticsearchClient(settings));
             
+            return services;
+        }
+
+        public IServiceCollection AddIndexingOptions(IConfiguration configuration)
+        {
+            return services.AddIndexingOptions(options => 
+                configuration.GetSection(IndexingOptions.SectionName).Bind(options));
+        }
+        
+        public IServiceCollection AddIndexingOptions(Action<IndexingOptions> configureOptions)
+        {
+            services.Configure<IndexingOptions>(configureOptions);
             return services;
         }
     }

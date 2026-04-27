@@ -7,7 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddSerilog();
 builder.Services.AddCoreServices(builder.Configuration);
 builder.Services.AddElasticsearch(builder.Configuration);
-builder.Services.AddS3(builder.Configuration);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();

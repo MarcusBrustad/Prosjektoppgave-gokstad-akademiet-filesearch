@@ -102,7 +102,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="eRvimBn7g1FPgwHL9uv3-48" value="IndexFile" style="whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
+        <mxCell id="eRvimBn7g1FPgwHL9uv3-48" value="IndexFile&lt;div&gt;See process&amp;nbsp;&lt;/div&gt;&lt;div&gt;diagram&lt;/div&gt;" style="whiteSpace=wrap;html=1;rounded=1;" vertex="1" parent="WIyWlLk6GJQsqaUBKTNV-1">
           <mxGeometry x="660" y="550" width="120" height="60" as="geometry" />
         </mxCell>
       </root>

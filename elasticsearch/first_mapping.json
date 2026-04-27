@@ -29,7 +29,7 @@
 },
 "mappings": {
     "properties": {
-        "titles": { 
+        "paths": { 
             "type": "text",
             "analyzer": "tittel_analyzer"
         },

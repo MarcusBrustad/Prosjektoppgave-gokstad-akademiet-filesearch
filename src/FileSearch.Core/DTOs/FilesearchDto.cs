@@ -2,18 +2,16 @@
 
 public record FilesearchDto
 {
-    public HashSet<string> Titles { get; init; }
-    public string? S3Key { get; init; }
+    public HashSet<string> Paths { get; init; }
     public List<string> Highlights { get; init; }
 
-    private FilesearchDto(HashSet<string> titles, string? s3Key, List<string> highlights)
+    private FilesearchDto(HashSet<string> paths, List<string> highlights)
     {
-        Titles = titles;
-        S3Key = s3Key;
+        Paths = paths;
         Highlights = highlights;
     }
 
-    public static FilesearchDto FromSearchResult(HashSet<string> titles, string? s3Key, List<string> highlights) =>
-        new(titles, s3Key, highlights);
+    public static FilesearchDto FromSearchResult(HashSet<string> paths, List<string> highlights) =>
+        new(paths, highlights);
 
 }

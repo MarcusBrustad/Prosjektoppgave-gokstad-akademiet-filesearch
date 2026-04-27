@@ -9,13 +9,13 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
 {
     public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {
-        var response = await es.IndexAsync(document);
+        var response = await es.IndexAsync(document, i => i.Id(document.Id));
         return response.IsValidResponse
             ? document
             : throw new Exception("Could not index file");
     }
 
-    public async Task<FileDocument?> GetByIdAsync(Guid id)
+    public async Task<FileDocument?> GetByIdAsync(string id)
     {
         var response = await es.GetAsync<FileDocument>(id);
         return response.Found 
@@ -34,7 +34,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             .Highlight(h => h
                 .Fields(f => f
                     .Add(ff => ff.Content, new HighlightField())
-                    .Add(ff => ff.Titles, new HighlightField())))
+                    .Add(ff => ff.FilePaths, new HighlightField())))
         );
         
         if (!response.IsValidResponse)
@@ -51,19 +51,19 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         }).ToList();
     }
     
-    public async Task AddTitleAsync(string hashedContentId, string newTitle)
+    public async Task AddPathAsync(string id, string newPath)
     {
         
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
                 .Term(t => t
-                    .Field(f => f.HashedContentId)
-                    .Value(hashedContentId))
+                    .Field(f => f.Id)
+                    .Value(id))
             )
             .Script(s => s
                 .Source(
-                    "if (!ctx._source.titles.contains(params.newTitle)) {ctx._source.titles.Add(params.newTitle) }")
-                .Params(p => p.Add("newTitle", newTitle))
+                    "if (!ctx._source.paths.contains(params.newPath)) {ctx._source.paths.Add(params.newPath) }")
+                .Params(p => p.Add("newPath", newPath))
             )
             .Refresh()
         );
@@ -72,18 +72,18 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             throw new Exception($"Update failed: {response.DebugInformation}");
     }
 
-    public async Task DeleteTitleAsync(string contentId, string title)
+    public async Task DeletePathAsync(string id, string path)
     {
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
                 .Term(t => t
-                    .Field(f => f.HashedContentId)
-                    .Value(contentId))
+                    .Field(f => f.Id)
+                    .Value(id))
             )
             .Script(s => s
                 .Source(
-                    "if (ctx._source.titles != null) {ctx._source.titles.removeIf(item -> item == params.target);}")
-                .Params(p => p.Add("target", title))
+                    "if (ctx._source.paths != null) {ctx._source.paths.removeIf(item -> item == params.target);}")
+                .Params(p => p.Add("target", path))
             )
         );
         
@@ -91,13 +91,13 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             throw new Exception($"Delete failed: {response.DebugInformation}");
     }
 
-    public async Task DeleteFileAsync(string hashedContentId)
+    public async Task DeleteFileAsync(string id)
     {
         var response = await es.DeleteByQueryAsync<FileDocument>(d => d
             .Query(q => q
                 .Term(t => t
-                    .Field(f => f.HashedContentId)
-                    .Value(hashedContentId))
+                    .Field(f => f.Id)
+                    .Value(id))
             )
         );
     }
