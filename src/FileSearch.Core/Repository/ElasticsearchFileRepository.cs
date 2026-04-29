@@ -1,5 +1,6 @@
 ﻿using Elastic.Clients.Elasticsearch;
 using Elastic.Clients.Elasticsearch.Core.Search;
+using Elastic.Clients.Elasticsearch.QueryDsl;
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
 
@@ -7,9 +8,16 @@ namespace FileSearch.Core.Repository;
 
 public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearchFileRepository
 {
+    private const string AttachmentPipeline = "attachment_pipeline";
+    
     public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {
-        var response = await es.IndexAsync(document, i => i.Id(document.Id));
+        var response = await es.IndexAsync(document, i =>
+        {
+            i.Id(document.Id);
+            if (document.Data is not null)
+                i.Pipeline(AttachmentPipeline);
+        });
         return response.IsValidResponse
             ? document
             : throw new Exception("Could not index file");
@@ -26,19 +34,26 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     public async Task<List<FileSearchResult>> SearchAsync(string keyword)
     {
         var response = await es.SearchAsync<FileDocument>(s => s
+            .Size(5)
             .Query(q => q
                 .MultiMatch(m => m
                     .Query(keyword)
+                    .Fields(new Field[] { "innhold", "attachment.content" })
+                    .Operator(Operator.Or)
                 )
             )
             .Highlight(h => h
+                .FragmentSize(450)
+                .NumberOfFragments(2)
                 .Fields(f => f
-                    .Add(ff => ff.Content, new HighlightField())
-                    .Add(ff => ff.FilePaths, new HighlightField())))
+                    .Add("innhold", new HighlightField())
+                    .Add("attachment.content", new HighlightField())
+                )
+            )
         );
         
         if (!response.IsValidResponse)
-            throw new Exception("Search failed");
+            throw new Exception($"Search failed: {response.DebugInformation}");
         
         return response.Hits.Select(hit =>
         {
@@ -53,7 +68,6 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     
     public async Task AddPathAsync(string id, string newPath)
     {
-        
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
                 .Term(t => t

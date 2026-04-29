@@ -3,6 +3,8 @@ using FileSearch.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddHostedService<IndexingWorker>();
+builder.Services.AddHostedService<DeletionWorker>();
+builder.Services.AddHostedService<AttachmentPipelineSetupService>();
 
 builder.Services.AddCoreServices(builder.Configuration);
 builder.Services.AddElasticsearch(builder.Configuration);

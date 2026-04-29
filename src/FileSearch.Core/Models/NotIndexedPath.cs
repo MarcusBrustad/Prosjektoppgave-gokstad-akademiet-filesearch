@@ -2,8 +2,8 @@
 
 public enum NotIndexedPathType
 {
-    Directory,
-    File
+    File,
+    Directory
 }
 public enum FailureReason
 {
@@ -23,11 +23,11 @@ public class NotIndexedPath : IEntity
     
     private NotIndexedPath() { }
     
-    private NotIndexedPath(string filePath,  NotIndexedPathType type, FailureReason reason)
+    private NotIndexedPath(string filePath, NotIndexedPathType type, FailureReason reason)
     {
         Id = Guid.NewGuid();
         FilePath = filePath;
-        Type = type;
+        Type = NotIndexedPathType.File;
         Reason = reason;
     }
     
