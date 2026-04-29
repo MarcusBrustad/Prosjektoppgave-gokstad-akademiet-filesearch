@@ -30,28 +30,31 @@ public class FileProcessingService(
         try
         {
             await SetIndexedPathAsync(context);
-            if (context.IndexedPath != null)
+            if (context.IndexedPath is null)
             {
-                if (context.IndexedPath.LastWriteTime == context.FileData.LastWriteTime)
-                    return FileProcessedDto.Unchanged(file.FilePath);
-                
+                await SetFileContentAsync(context);
                 await SetContentHashAsync(context);
                 await SetHashedContentAsync(context);
-                
-                if (context.HashedContent?.ContentHash != context.ContentHash)
-                    return await ProcessReindexAsync(context);
-                
-                await UpdateLastWriteTimeAsync(context);
-                return FileProcessedDto.FromIndexedPath(context.IndexedPath);
+
+                if (context.HashedContent is not null)
+                    return await ProcessOnlyPathAsync(context);
+
+                return await ProcessFullFileAsync(context);
             }
-            
+
+            if (context.IndexedPath.LastWriteTime == context.FileData.LastWriteTime)
+                return FileProcessedDto.Unchanged(file.FilePath);
+
+            await SetFileContentAsync(context);
             await SetContentHashAsync(context);
             await SetHashedContentAsync(context);
+
+            if (context.HashedContent?.ContentHash != context.ContentHash)
+                return await ProcessReindexAsync(context);
+
+            await UpdateLastWriteTimeAsync(context);
+            return FileProcessedDto.FromIndexedPath(context.IndexedPath);
             
-            if (context.HashedContent is not null)
-                return await ProcessOnlyPathAsync(context);
-            
-            return await ProcessFullFileAsync(context);
         }
         catch (Exception ex)
         {
@@ -101,7 +104,7 @@ public class FileProcessingService(
         {
             await FileNotIndexedAsync(context.FileData.FilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
             await RollbackPathAsync(context);
-        return AppErrors.IndexFailed;
+            return AppErrors.IndexFailed;
         }
         return FileProcessedDto.FromIndexedPath(context.IndexedPath);
     }
@@ -146,14 +149,25 @@ public class FileProcessingService(
         context.IndexedPath = await indexedPathRepository.GetByPathAsync(context.FileData.FilePath);
     }
 
-    private async Task SetContentHashAsync(FileProcessingContext context)
+    private async Task SetFileContentAsync(FileProcessingContext context)
     {
-        await using var stream = File.OpenRead(context.FileData.FilePath);
-        using var sha256Hash = SHA256.Create();
-        stream.Position = 0;
-        var hashValue = await sha256Hash.ComputeHashAsync(stream);
-        
-        context.ContentHash = Convert.ToHexString(hashValue);
+        if (IsBinaryFile(context.FileData.FilePath))
+        {
+            context.FileContentBytes = await File.ReadAllBytesAsync(context.FileData.FilePath);
+            context.IsBinary = true;
+            return;
+        }
+        context.FileContent = await File.ReadAllTextAsync(context.FileData.FilePath);
+    }
+
+
+    private Task SetContentHashAsync(FileProcessingContext context)
+    {
+        var bytes = context.IsBinary
+            ? context.FileContentBytes
+            : System.Text.Encoding.UTF8.GetBytes(context.FileContent!);
+        if (bytes != null) context.ContentHash = Convert.ToHexString(SHA256.HashData(bytes));
+        return  Task.CompletedTask;
     }
 
     private async Task SetHashedContentAsync(FileProcessingContext context)
@@ -191,7 +205,7 @@ public class FileProcessingService(
     {
         try
         {
-            var document = await BuildDocumentAsync(context);
+            var document = BuildDocumentAsync(context);
             context.Document = await esRepository.IndexFileAsync(document);
         }
         catch (Exception ex)
@@ -285,20 +299,14 @@ public class FileProcessingService(
         }
     }
     
-    private async Task<FileDocument> BuildDocumentAsync(FileProcessingContext context)
+    private FileDocument BuildDocumentAsync(FileProcessingContext context)
     {
         var id = context.HashedContent!.Id.ToString();
         var path = context.FileData.FilePath;
-        
-        if (IsBinaryFile(context.FileData.FilePath))
-        {
-            var bytes = await File.ReadAllBytesAsync(context.FileData.FilePath);
-            return FileDocument.CreateBinary([path],
-                Convert.ToBase64String(bytes), id);
-        }
 
-        await using var stream = File.OpenRead(path);
-        using var reader = new StreamReader(stream);
-        return FileDocument.Create([path], await reader.ReadToEndAsync(), id);
+        if (context.IsBinary)
+            return FileDocument.CreateBinary([path], Convert.ToBase64String(context.FileContentBytes!), id);
+
+        return FileDocument.Create([path], context.FileContent!, id);
     }
 }
