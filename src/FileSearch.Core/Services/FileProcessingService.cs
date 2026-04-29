@@ -301,5 +301,4 @@ public class FileProcessingService(
         using var reader = new StreamReader(stream);
         return FileDocument.Create([path], await reader.ReadToEndAsync(), id);
     }
-
 }
