@@ -1,5 +1,4 @@
-﻿using System.Threading.Channels;
-using Amazon;
+﻿using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
 using Elastic.Clients.Elasticsearch;
