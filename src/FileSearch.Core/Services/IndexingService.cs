@@ -34,7 +34,7 @@ public class IndexingService(
                         continue;
                     }
 
-                    await processingService.ProcessIncomingFileAsync(FileData.Create(file));
+                    await processingService.ProcessIncomingFileAsync(FileData.Create(file, File.GetLastWriteTimeUtc(file)));
 
                 }
 
