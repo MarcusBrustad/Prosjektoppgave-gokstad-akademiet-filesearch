@@ -289,6 +289,10 @@ public class FileProcessingService(
     {
         try
         {
+            var existing = await notIndexedPathRepository.GetByPath(filePath);
+            if (existing is not null)
+                return existing;
+            
             var pathData = NotIndexedPath.Create(filePath, type, reason);
             return await notIndexedPathRepository.CreateAsync(pathData);
         }

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace FileSearch.Worker;
 
 public class DeletionWorker(ILogger<DeletionWorker> logger,
-    IDeleteFileService delFileService,
+    IServiceScopeFactory scopeFactory,
     IOptions<IndexingOptions> options) : BackgroundService
 {
     private readonly IndexingOptions _options = options.Value;
@@ -14,9 +14,13 @@ public class DeletionWorker(ILogger<DeletionWorker> logger,
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         var channel = Channel.CreateUnbounded<string>();
+        
+        using var scope = scopeFactory.CreateScope();
+        var delFileService = scope.ServiceProvider.GetRequiredService<IDeleteFileService>(); 
 
         using var watcher = new FileSystemWatcher(_options.RootDirectory);
         watcher.IncludeSubdirectories = _options.IncludeSubDirectories;
+        
         foreach (var extension in _options.TargetExtensions)
             watcher.Filters.Add(extension);
 
