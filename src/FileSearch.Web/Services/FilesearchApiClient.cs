@@ -35,4 +35,24 @@ public class FilesearchApiClient(HttpClient client) : IFilesearchApiClient
             return Result<FilesearchResult>.Failure($"Unkown error: {ex.Message}");
         }
     }
+
+    public async Task<Result<bool>> PostIndexingOptions(IndexingRequest options, CancellationToken ct)
+    {
+        try
+        {
+            var url = $"/api/indexing";
+            var res = await client.PostAsJsonAsync(url, options, ct);
+            if (!res.IsSuccessStatusCode)
+            {
+                var description = await res.Content.ReadAsStringAsync(ct);
+                return Result<bool>.Failure(description);
+            }
+
+            return Result<bool>.Success(true);
+        }
+        catch (Exception ex)
+        {
+            return Result<bool>.Failure($"Unknown error: {ex.Message}");
+        }
+    }
 }
