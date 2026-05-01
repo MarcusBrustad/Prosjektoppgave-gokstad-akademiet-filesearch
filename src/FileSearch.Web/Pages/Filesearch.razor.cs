@@ -10,7 +10,7 @@ public partial class Filesearch : ComponentBase
     [Inject] private IFilesearchApiClient ApiClient { get; set; } = default!;
 
     private string _query = string.Empty;
-    private Result<FilesearchResult>? _result;
+    private Result<List<FilesearchResult>>? _result;
     private bool _loading;
 
     private async Task Search()

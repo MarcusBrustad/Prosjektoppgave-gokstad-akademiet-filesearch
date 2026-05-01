@@ -40,6 +40,7 @@ public static class CoreServiceExtensions
             services.AddScoped<IDeleteFileService, DeleteFileService>();
             services.AddScoped<IIndexingService, IndexingService>();
             services.AddScoped<IDeletionService, DeletionService>();
+            services.AddScoped<IIndexingOptionsRepository, IndexingOptionsRepository>();
             
             return services;
         }

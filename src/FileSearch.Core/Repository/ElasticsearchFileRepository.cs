@@ -10,6 +10,19 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
 {
     private const string AttachmentPipeline = "attachment_pipeline";
     
+    // public async Task<FileDocument> IndexFileAsync(FileDocument document)
+    // {
+    //     var response = await es.IndexAsync(document, i =>
+    //     {
+    //         i.Id(document.Id);
+    //         if (document.Data is not null)
+    //             i.Pipeline(AttachmentPipeline);
+    //     });
+    //     return response.IsValidResponse
+    //         ? document
+    //         : throw new Exception("Could not index file");
+    // }
+
     public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {
         var response = await es.IndexAsync(document, i =>
@@ -18,11 +31,16 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             if (document.Data is not null)
                 i.Pipeline(AttachmentPipeline);
         });
-        return response.IsValidResponse
-            ? document
-            : throw new Exception("Could not index file");
-    }
 
+        if (!response.IsValidResponse)
+        {
+            var debugInfo = response.DebugInformation;
+            var serverError = response.ElasticsearchServerError?.ToString() ?? "ingen server error";
+            throw new Exception($"Could not index file. Server error: {serverError} | Debug: {debugInfo}");
+        }
+
+        return document;
+    }
     public async Task<FileDocument?> GetByIdAsync(string id)
     {
         var response = await es.GetAsync<FileDocument>(id);
@@ -46,8 +64,8 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
                 .FragmentSize(450)
                 .NumberOfFragments(2)
                 .Fields(f => f
-                    .Add("innhold", new HighlightField())
-                    .Add("attachment.content", new HighlightField())
+                    .Add("innhold", new HighlightFieldDescriptor<FileDocument>())
+                    .Add("attachment.content", new HighlightFieldDescriptor<FileDocument>())
                 )
             )
         );

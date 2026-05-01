@@ -6,7 +6,7 @@ namespace FileSearch.Web.Services;
 
 public class FilesearchApiClient(HttpClient client) : IFilesearchApiClient
 {
-    public async Task<Result<FilesearchResult>> GetFilesearch(string query, CancellationToken ct)
+    public async Task<Result<List<FilesearchResult>>> GetFilesearch(string query, CancellationToken ct)
     {
         try
         {
@@ -18,21 +18,21 @@ public class FilesearchApiClient(HttpClient client) : IFilesearchApiClient
             if (!res.IsSuccessStatusCode)
             {
                 var description = await res.Content.ReadAsStringAsync(ct);
-                return Result<FilesearchResult>.Failure(description);
+                return Result<List<FilesearchResult>>.Failure(description);
             }
 
-            var result = await res.Content.ReadFromJsonAsync<FilesearchResult>(ct);
-            return result is not null
-                ? Result<FilesearchResult>.Success(result)
-                : Result<FilesearchResult>.Failure("Empty response from API.");
+            var items = await res.Content.ReadFromJsonAsync<List<FilesearchResult>>(ct);
+            return items is not null
+                ? Result<List<FilesearchResult>>.Success(items)
+                : Result<List<FilesearchResult>>.Failure("Empty response from API.");
         }
         catch (HttpRequestException ex)
         {
-            return Result<FilesearchResult>.Failure($"Network problem: {ex.Message}");
+            return Result<List<FilesearchResult>>.Failure($"Network problem: {ex.Message}");
         }
         catch (Exception ex)
         {
-            return Result<FilesearchResult>.Failure($"Unkown error: {ex.Message}");
+            return Result<List<FilesearchResult>>.Failure($"Unkown error: {ex.Message}");
         }
     }
 
