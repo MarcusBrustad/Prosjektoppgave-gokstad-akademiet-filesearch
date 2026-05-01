@@ -66,6 +66,31 @@ namespace FileSearch.Core.Database.Migrations
                     b.ToTable("IndexedPaths", (string)null);
                 });
 
+            modelBuilder.Entity("FileSearch.Core.Models.IndexingOptionsEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<bool>("IncludeSubDirectories")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("IndexInterval")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RootDirectory")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TargetExtensions")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IndexingOptions", (string)null);
+                });
+
             modelBuilder.Entity("FileSearch.Core.Models.NotIndexedPath", b =>
                 {
                     b.Property<Guid>("Id")
