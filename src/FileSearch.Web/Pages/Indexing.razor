@@ -1,0 +1,40 @@
+﻿@page "/indexing"
+
+
+<div class="container">
+    <input type="text" @bind="_rootDirectory" placeholder="Target folder..."/>
+    <input type="checkbox" name="sub-directories" value="Include" @bind="_includeSubDirectories"/>
+    <input type="number" name="interval" min="0" @bind="_interval"/>
+    <br/>
+    Extensions
+    <div >
+        <label for="md">.md</label>
+        <input id="md" type="checkbox" name="md" value=".md" @bind="_includeMd"/>
+        <label for="txt">.txt</label>
+        <input id="txt" type="checkbox" name="txt" value=".txt" @bind="_includeTxt"/>
+        <label for="pdf">.pdf</label>
+        <input id="pdf" type="checkbox" name="pdf" value=".pdf" @bind="_includePdf"/>
+        <label for="docx">.docx</label>
+        <input id="docx" type="checkbox" name="docx" value=".docx" @bind="_includeDocx"/>
+        <label for="xlsx">.xlsx</label>
+        <input id="xlsx" type="checkbox" name="xlsx" value=".xlsx" @bind="_includeXlsx"/>
+        <label for="pptx">.pptx</label>
+        <input id="pptx" type="checkbox" name="pptx" value=".pptx" @bind="_includePptx"/>
+        <label for="odt">.odt</label>
+        <input id="odt" type="checkbox" name="odt" value=".odt" @bind="_includeOdt"/>
+    </div>
+    <button class="btn btn-primary" @onclick="StartIndexing">Submit</button>
+</div>
+
+@if (_result is not null)
+{
+    @if (!_result.IsSuccess)
+    {
+        <div>@_result.ErrorMessage</div>
+    }
+    else
+    {
+        <div>It worked</div>
+    }
+}
+

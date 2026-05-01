@@ -8,10 +8,14 @@ public class FilesearchDbContext(DbContextOptions<FilesearchDbContext> options) 
     public DbSet<HashedContent> HashedContents { get; set; }
     public DbSet<IndexedPath> IndexedPaths { get; set; }
     public DbSet<NotIndexedPath> NotIndexedPaths { get; set; }
+    public DbSet<IndexingOptionsEntity> IndexingOptions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        // -- IndexingOptions --
+        modelBuilder.Entity<IndexingOptionsEntity>()
+            .ToTable("IndexingOptions");
         
         // -- HashedContent --
         modelBuilder.Entity<HashedContent>()

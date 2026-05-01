@@ -1,71 +1,32 @@
-using FileSearch.Core.Configuration;
-using FileSearch.Core.Models;
+using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services.Interfaces;
-using Microsoft.Extensions.Options;
 
 namespace FileSearch.Worker;
 
-public class IndexingWorker(ILogger<IndexingWorker> logger,
-    IFileProcessingService processingService,
-    IOptions<IndexingOptions> indexingOptions) : BackgroundService
+public class IndexingWorker(
+    ILogger<IndexingWorker> logger,
+    IServiceScopeFactory scopeFactory) : BackgroundService
 {
-    private readonly IndexingOptions _options = indexingOptions.Value;
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        while (!stoppingToken.IsCancellationRequested)
+        while (!ct.IsCancellationRequested)
         {
-            if (logger.IsEnabled(LogLevel.Information))
+            logger.LogInformation("IndexingWorker running at: {time}", DateTimeOffset.Now);
+            using var scope = scopeFactory.CreateScope();
+            var optionsRepo = scope.ServiceProvider.GetRequiredService<IIndexingOptionsRepository>();
+            var indexingService = scope.ServiceProvider.GetRequiredService<IIndexingService>();
+            var options = await optionsRepo.GetLatestAsync();
+            
+
+            if (options is null)
             {
-                logger.LogInformation("IndexingWorker running at: {time}", DateTimeOffset.Now);
+                logger.LogInformation("No indexing options found, waiting...");
+                await Task.Delay(TimeSpan.FromMinutes(1), ct);
+                continue;
             }
-            await WalkAndProcessDirectory(stoppingToken);
-
-            await Task.Delay(TimeSpan.FromMinutes(_options.IndexInterval), stoppingToken);
-        }
-    }
-
-
-    private async Task WalkAndProcessDirectory(CancellationToken ct)
-    {
-        var root = _options.RootDirectory;
-        var recursive = _options.IncludeSubDirectories;
-        var targetExtensions = _options.TargetExtensions;
-
-        var stack = new Stack<string>();
-        stack.Push(root);
-        
-        while (stack.Count > 0 && !ct.IsCancellationRequested)
-        {
-            var currentDir = stack.Pop();
-            try
-            {
-                foreach (var file in Directory.EnumerateFiles(currentDir))
-                {
-                    var ext = Path.GetExtension(file);
-                    if (!targetExtensions.Contains(ext))
-                    {
-                        await processingService.FileNotIndexedAsync(file, NotIndexedPathType.File,
-                            FailureReason.UnsupportedExtension);
-                        continue;
-                    }
-
-                    await processingService.ProcessIncomingFileAsync(FileData.Create(file, File.GetLastWriteTimeUtc(file)));
-                    
-                }
-
-                if (!recursive)
-                    continue;
-                foreach (var subDir in Directory.EnumerateDirectories(currentDir))
-                    stack.Push(subDir);
-            }
-            catch (UnauthorizedAccessException ex)
-            {
-                logger.LogError(ex, "No Access to Directory");
-                await processingService.FileNotIndexedAsync(currentDir, NotIndexedPathType.Directory,
-                    FailureReason.UnauthorizedAccess);
-            }
-
-            await Task.Yield();
+            
+            await indexingService.RunIndexingAsync(options, ct);
+            await Task.Delay(TimeSpan.FromMinutes(options.IndexInterval), ct);
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿@page "/Filesearch"
+@using System.Text.RegularExpressions
 
 <PageTitle>Search in indexed files</PageTitle>
 
@@ -6,7 +7,8 @@
     <h2 class="mb-4">File Search</h2>
 
     <div class="input-group mb-4">
-        <input class="form-control" placeholder="Search..." @bind="_query" @bind:event="oninput" @onkeydown="@(async e => { if (e.Key == "Enter") await Search(); })" />
+        <input class="form-control" placeholder="Search..." @bind="_query" @bind:event="oninput" 
+               @onkeydown="@(async e => { if (e.Key == "Enter") await Search(); })" />
         <button class="btn btn-primary" @onclick="Search" disabled="@_loading">
             @if (_loading)
             {
@@ -22,26 +24,61 @@
         {
             <div class="alert alert-danger">@_result.ErrorMessage</div>
         }
-        else if (_result.Value?.Paths.Count == 0)
+        else if (_result.Value?.Count == 0)
         {
             <div class="alert alert-info">No results found.</div>
         }
         else
         {
-            <ul class="list-group">
-                @for (var i = 0; i < _result.Value!.Paths.Count; i++)
+            <div class="d-flex flex-column gap-3">
+                @foreach (var item in _result.Value!)
                 {
-                    var path = _result.Value.Paths[i];
-                    var highlight = i < _result.Value.Highlights.Count ? _result.Value.Highlights[i] : null;
-                    <li class="list-group-item">
-                        @if (highlight is not null)
-                        {
-                            <div>@highlight</div>
-                        }
-                        <small class="text-muted text-break">@path</small>
-                    </li>
+                    <div class="card">
+                        <div class="card-body">
+                            @if (item.Highlights.Count > 0)
+                            {
+                                <div class="mb-22">
+                                    @foreach (var snippet in item.Highlights.Take(2).Select(CleanSnippet))
+                                    {
+                                        <p class="text-mmuted small fst-italic mb-1 border-start border-2 ps-2">@((MarkupString)snippet)</p>
+                                    }
+                                </div>
+                            }
+                            <div class="d-flex flex-column gap-1">
+                                @foreach (var path in item.Paths)
+                                {
+                                    <a href="@ToFileUri(path)" class="text-break small">@path</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
                 }
-            </ul>
+            </div>
         }
     }
 </div>
+
+@code {
+
+    private static string ToFileUri(string windowsPath)
+        => "file:///" + windowsPath.Replace('\\', '/');
+
+    private static string CleanSnippet(string snippet)
+    {
+        var parts = Regex.Split(snippet, @"(</?em>)");
+        var cleaned = string.Concat(parts.Select((part, i) =>
+            part is "<em>" or "</em>" ? part : StripMarkdown(part)));
+        return cleaned.Trim();
+    }
+
+    private static string StripMarkdown(string text)
+    {
+        text = Regex.Replace(text, @"#{1,6}\s*", "");
+        text = Regex.Replace(text, @"\*{1,3}(.*?)\*{1,3}", "$1");
+        text = Regex.Replace(text, @"`{1,3}(.*?)`{1,3}", "$1");
+        text = Regex.Replace(text, @"\[([^\]]+)\]\([^\)]+\)", "$1");
+        text = Regex.Replace(text, @"^\s*[-*>]\s+", "", RegexOptions.Multiline);
+        text = Regex.Replace(text, @"\s+", " ");
+        return text;
+    }
+}

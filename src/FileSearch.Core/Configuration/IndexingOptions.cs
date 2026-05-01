@@ -1,9 +1,9 @@
-﻿namespace FileSearch.Core.Configuration;
+﻿using FileSearch.Core.Models;
+
+namespace FileSearch.Core.Configuration;
 
 public class IndexingOptions
 {
-    // TODO: Maybe do RootDirectories as an HashSet of rootDirectories to be indexed.
-    
     public const string SectionName = "IndexingOptions";
     
     public string RootDirectory { get; set; } = string.Empty;
@@ -11,4 +11,20 @@ public class IndexingOptions
     public int IndexInterval { get; set; } = 30;
     public HashSet<string> TargetExtensions { get; set; } = [".txt", ".md"];
 
+    private IndexingOptions(string rootDirectory, bool includeSubDirectories,
+        int indexInterval, HashSet<string> targetExtensions)
+    {
+        RootDirectory = rootDirectory;
+        IncludeSubDirectories = includeSubDirectories;
+        IndexInterval = indexInterval;
+        TargetExtensions = targetExtensions;
+    }
+    
+    public static IndexingOptions FromEntity(IndexingOptionsEntity entity) =>
+        new(
+            entity.RootDirectory,
+            entity.IncludeSubDirectories,
+            entity.IndexInterval,
+            entity.TargetExtensions.Split(',').ToHashSet()
+        );
 }
