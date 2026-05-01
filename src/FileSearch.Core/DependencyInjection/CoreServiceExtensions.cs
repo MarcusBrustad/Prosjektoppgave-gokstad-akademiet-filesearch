@@ -38,6 +38,7 @@ public static class CoreServiceExtensions
             services.AddScoped<IFileProcessingService, FileProcessingService>();
             services.AddScoped<IDeleteFileService, DeleteFileService>();
             services.AddScoped<IIndexingService, IndexingService>();
+            services.AddScoped<IIndexingOptionsRepository, IndexingOptionsRepository>();
             
             return services;
         }
