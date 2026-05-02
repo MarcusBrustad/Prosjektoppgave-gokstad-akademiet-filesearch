@@ -28,7 +28,8 @@ public class DeletionService(IDeleteFileService delFileService,ILogger<DeletionS
         await foreach (var path in channel.Reader.ReadAllAsync(ct))
         {
             await delFileService.DeleteFileAsync(path);
-        }    }
+        }    
+    }
     
     private string NormalizePath(string path, IndexingOptions options)
     {
