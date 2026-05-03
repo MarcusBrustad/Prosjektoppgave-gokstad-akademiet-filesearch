@@ -46,9 +46,27 @@ public class DeleteFileService(
         if (linkedPaths == 1)
         {
             await esRepo.DeleteFileAsync(content.Id.ToString());
-            await indexedPathRepo.DeleteAsync(path);
-            await hashedContentRepo.DeleteAsync(content);
-            return Result.Success();
+            var attempts = 0;
+            var exceptions = new HashSet<Exception>();
+            while (attempts < 3)
+            {
+                try
+                {
+                    await indexedPathRepo.DeleteAsync(path);
+                    await hashedContentRepo.DeleteAsync(content);
+                    return Result.Success();
+                }
+                catch (Exception ex)
+                {
+                    attempts++;
+                    exceptions.Add(ex);
+                    await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempts)));
+                }
+            }
+
+            logger.LogError("DB delete failed after es delete for {Path}, " +
+                            "data may be inconsistent. Exeptions: {Exceptions}", path.FilePath, exceptions);
+            return AppErrors.FileDeletionFailed;
         }
 
         await esRepo.DeletePathAsync(content.Id.ToString(), path.FilePath);
