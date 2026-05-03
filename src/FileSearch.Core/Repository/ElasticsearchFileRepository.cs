@@ -83,6 +83,19 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
 
         }).ToList();
     }
+
+    public async Task<List<FileDocument>> GetAllAsync()
+    {
+        var response = await es.SearchAsync<FileDocument>(s => s
+            .Query(q => q.MatchAll(new MatchAllQuery()))
+            .Size(10_000)
+        );
+        
+        if (!response.IsValidResponse)
+            throw new Exception($"Failed to get all documents: {response.DebugInformation}");
+        
+        return response.Documents.ToList();
+    }
     
     public async Task AddPathAsync(string id, string newPath)
     {
@@ -132,5 +145,15 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
                     .Value(id))
             )
         );
+    }
+
+    public async Task DeleteManyAsync(IEnumerable<string> ids)
+    {
+        var response = await es.BulkAsync(b => b
+            .DeleteMany(ids)
+        );
+        
+        if (!response.IsValidResponse)
+            throw new Exception($"Delete failed: {response.DebugInformation}");
     }
 }

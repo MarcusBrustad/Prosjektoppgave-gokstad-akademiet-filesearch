@@ -47,5 +47,11 @@ public abstract class BaseRepository<T>(FilesearchDbContext dbContext) : IBaseRe
         DbContext.Remove(entity);
         await DbContext.SaveChangesAsync();
     }
+
+    public virtual async Task DeleteManyAsync(IEnumerable<T> entities)
+    {
+        DbContext.Set<T>().RemoveRange(entities);
+        await DbContext.SaveChangesAsync();
+    }
     
 }

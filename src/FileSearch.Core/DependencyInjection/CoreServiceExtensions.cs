@@ -41,6 +41,7 @@ public static class CoreServiceExtensions
             services.AddScoped<IIndexingService, IndexingService>();
             services.AddScoped<IDeletionService, DeletionService>();
             services.AddScoped<IIndexingOptionsRepository, IndexingOptionsRepository>();
+            services.AddScoped<IReconciliationService, ReconciliationService>();
             
             return services;
         }
