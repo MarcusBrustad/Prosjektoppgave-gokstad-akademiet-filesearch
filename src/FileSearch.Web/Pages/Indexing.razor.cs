@@ -1,4 +1,4 @@
-﻿using FileSearch.Web.Common;
+using FileSearch.Web.Common;
 using FileSearch.Web.Models;
 using FileSearch.Web.Services;
 using Microsoft.AspNetCore.Components;

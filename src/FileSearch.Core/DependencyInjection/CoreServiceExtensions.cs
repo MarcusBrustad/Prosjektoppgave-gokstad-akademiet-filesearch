@@ -1,4 +1,5 @@
-﻿using Amazon;
+﻿using System.Threading.Channels;
+using Amazon;
 using Amazon.Runtime;
 using Amazon.S3;
 using Elastic.Clients.Elasticsearch;
@@ -38,6 +39,7 @@ public static class CoreServiceExtensions
             services.AddScoped<IFileProcessingService, FileProcessingService>();
             services.AddScoped<IDeleteFileService, DeleteFileService>();
             services.AddScoped<IIndexingService, IndexingService>();
+            services.AddScoped<IDeletionService, DeletionService>();
             services.AddScoped<IIndexingOptionsRepository, IndexingOptionsRepository>();
             
             return services;
