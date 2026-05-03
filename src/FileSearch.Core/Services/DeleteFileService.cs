@@ -17,14 +17,18 @@ public class DeleteFileService(
         try
         {
             var pathsToDelete = await indexedPathRepo.GetByBasePathAsync(path);
-            
+
+            var anyFailed = false;
             foreach (var indexedPath in pathsToDelete)
             {
                 var result = await DeleteIndexedPathAsync(indexedPath);
                 if (!result.IsSuccess)
+                {
+                    anyFailed = true;
                     logger.LogWarning("Failed to delete path {Path}: {Error}", indexedPath.FilePath, result.Error);
+                }
             }
-            return Result.Success();
+            return anyFailed ? AppErrors.FileDeletionFailed : Result.Success();
         }
         catch (Exception ex)
         {
@@ -41,14 +45,36 @@ public class DeleteFileService(
 
         var linkedPaths = (await indexedPathRepo.GetPathsLinkedToContentAsync(content.Id)).ToList().Count;
         if (linkedPaths == 0)
-            return AppErrors.FileNotFound;
+        {
+            logger.LogWarning("Content {Id} has no linked paths, cleaning up orphan", content.Id);
+            await hashedContentRepo.DeleteAsync(content);
+            return Result.Success();
+        }
 
         if (linkedPaths == 1)
         {
             await esRepo.DeleteFileAsync(content.Id.ToString());
-            await indexedPathRepo.DeleteAsync(path);
-            await hashedContentRepo.DeleteAsync(content);
-            return Result.Success();
+            var attempts = 0;
+            var exceptions = new HashSet<Exception>();
+            while (attempts < 3)
+            {
+                try
+                {
+                    await indexedPathRepo.DeleteAsync(path);
+                    await hashedContentRepo.DeleteAsync(content);
+                    return Result.Success();
+                }
+                catch (Exception ex)
+                {
+                    attempts++;
+                    exceptions.Add(ex);
+                    await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempts)));
+                }
+            }
+
+            logger.LogError("DB delete failed after es delete for {Path}, " +
+                            "data may be inconsistent. Exeptions: {Exceptions}", path.FilePath, exceptions);
+            return AppErrors.FileDeletionFailed;
         }
 
         await esRepo.DeletePathAsync(content.Id.ToString(), path.FilePath);

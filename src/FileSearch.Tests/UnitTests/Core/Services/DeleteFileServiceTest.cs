@@ -98,7 +98,7 @@ public class DeleteFileServiceTest
         var result = await _sut.DeleteFileAsync(path.FilePath);
 
         // Assert
-        Assert.True(result.IsSuccess);
+        Assert.False(result.IsSuccess);
         _esRepo.Verify(r => r.DeleteFileAsync(It.IsAny<string>()), Times.Never);
     }
 

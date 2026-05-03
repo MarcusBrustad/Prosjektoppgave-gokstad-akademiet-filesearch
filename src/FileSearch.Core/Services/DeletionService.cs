@@ -14,7 +14,7 @@ public class DeletionService(IDeleteFileService delFileService,ILogger<DeletionS
         using var watcher = new FileSystemWatcher(options.RootDirectory);
         watcher.IncludeSubdirectories = options.IncludeSubDirectories;
         foreach (var extension in options.TargetExtensions)
-            watcher.Filters.Add(extension);
+            watcher.Filters.Add($"*.{extension}");
 
         watcher.Deleted += (sender, e) =>
         {

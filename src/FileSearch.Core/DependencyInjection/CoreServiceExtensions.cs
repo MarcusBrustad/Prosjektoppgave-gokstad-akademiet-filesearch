@@ -1,8 +1,4 @@
-﻿using System.Threading.Channels;
-using Amazon;
-using Amazon.Runtime;
-using Amazon.S3;
-using Elastic.Clients.Elasticsearch;
+﻿using Elastic.Clients.Elasticsearch;
 using FileSearch.Core.Configuration;
 using FileSearch.Core.Database;
 using FileSearch.Core.Repository;
@@ -41,6 +37,7 @@ public static class CoreServiceExtensions
             services.AddScoped<IIndexingService, IndexingService>();
             services.AddScoped<IDeletionService, DeletionService>();
             services.AddScoped<IIndexingOptionsRepository, IndexingOptionsRepository>();
+            services.AddScoped<IReconciliationService, ReconciliationService>();
             
             return services;
         }
