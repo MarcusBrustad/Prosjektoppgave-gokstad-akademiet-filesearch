@@ -17,14 +17,18 @@ public class DeleteFileService(
         try
         {
             var pathsToDelete = await indexedPathRepo.GetByBasePathAsync(path);
-            
+
+            var anyFailed = false;
             foreach (var indexedPath in pathsToDelete)
             {
                 var result = await DeleteIndexedPathAsync(indexedPath);
                 if (!result.IsSuccess)
+                {
+                    anyFailed = true;
                     logger.LogWarning("Failed to delete path {Path}: {Error}", indexedPath.FilePath, result.Error);
+                }
             }
-            return Result.Success();
+            return anyFailed ? AppErrors.FileDeletionFailed : Result.Success();
         }
         catch (Exception ex)
         {
@@ -41,7 +45,11 @@ public class DeleteFileService(
 
         var linkedPaths = (await indexedPathRepo.GetPathsLinkedToContentAsync(content.Id)).ToList().Count;
         if (linkedPaths == 0)
-            return AppErrors.FileNotFound;
+        {
+            logger.LogWarning("Content {Id} has no linked paths, cleaning up orphan", content.Id);
+            await hashedContentRepo.DeleteAsync(content);
+            return Result.Success();
+        }
 
         if (linkedPaths == 1)
         {
