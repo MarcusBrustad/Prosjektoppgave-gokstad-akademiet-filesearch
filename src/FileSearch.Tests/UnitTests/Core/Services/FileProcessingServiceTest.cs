@@ -1,6 +1,3 @@
-// TODO: Uncomment and refactor when FileProcessingService and FileData refactoring is complete
-
-/*
 using FileSearch.Core.DTOs;
 using FileSearch.Core.Errors;
 using FileSearch.Core.Models;
@@ -11,384 +8,265 @@ using Moq;
 
 namespace FileSearch.Tests.UnitTests.Core.Services;
 
-public class FileProcessingServiceTest
+public class FileProcessingServiceTest : IDisposable
 {
-    private readonly Mock<IHashedContentRepository> _hashedContentRepo;
-    private readonly Mock<IElasticsearchFileRepository> _esRepo;
-    private readonly Mock<IIndexedPathRepository> _titleRepo;
-    private readonly Mock<IS3Repository> _s3Repo;
-    private readonly Mock<ILogger<FileProcessingService>> _logger;
+    private readonly Mock<IHashedContentRepository> _contentRepo = new();
+    private readonly Mock<IElasticsearchFileRepository> _esRepo = new();
+    private readonly Mock<IIndexedPathRepository> _pathRepo = new();
+    private readonly Mock<INotIndexedPathRepository> _notIndexedRepo = new();
+    private readonly Mock<ILogger<FileProcessingService>> _logger = new();
     private readonly FileProcessingService _sut;
-    private readonly FileData _defaultFile;
 
+    private readonly string _tempDir;
+    private readonly string _tempFilePath;
+    private const string FileContent = "test file content";
 
     public FileProcessingServiceTest()
     {
-        _hashedContentRepo = new Mock<IHashedContentRepository>();
-        _esRepo = new Mock<IElasticsearchFileRepository>();
-        _titleRepo = new Mock<IIndexedPathRepository>();
-        _s3Repo = new Mock<IS3Repository>();
-        _logger = new Mock<ILogger<FileProcessingService>>();
+        _sut = new FileProcessingService(
+            _contentRepo.Object,
+            _esRepo.Object,
+            _pathRepo.Object,
+            _notIndexedRepo.Object,
+            _logger.Object);
 
-        _sut = CreateService();
-        _defaultFile = CreateFileData();
+        _tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        Directory.CreateDirectory(_tempDir);
+        _tempFilePath = Path.Combine(_tempDir, "testfile.txt");
+        File.WriteAllText(_tempFilePath, FileContent);
+
+        _notIndexedRepo.Setup(r => r.GetByPath(It.IsAny<string>())).ReturnsAsync((NotIndexedPath?)null);
+        _notIndexedRepo.Setup(r => r.CreateAsync(It.IsAny<NotIndexedPath>()))
+            .ReturnsAsync((NotIndexedPath n) => n);
     }
 
-    // --- Service setup ---
+    public void Dispose()
+    {
+        if (Directory.Exists(_tempDir))
+            Directory.Delete(_tempDir, recursive: true);
+    }
 
-    private FileProcessingService CreateService() => new(
-        _hashedContentRepo.Object,
-        _esRepo.Object,
-        _titleRepo.Object,
-        _s3Repo.Object,
-        _logger.Object);
+    private FileData CreateFileData(string? filePath = null) =>
+        FileData.Create(filePath ?? _tempFilePath, File.GetLastWriteTimeUtc(filePath ?? _tempFilePath));
 
-    // --- Test data ---
+    private HashedContent CreateHashedContent() => HashedContent.Create("somehash");
 
-    private FileData CreateFileData(string? fileName = null, Stream? contentStream = null, string? contentType = null) =>
-        FileData.Create(fileName ?? "testfile.txt", contentStream ?? CreateStream(), contentType ?? "text/plain");
+    private IndexedPath CreateIndexedPath(Guid contentId, string? filePath = null) =>
+        IndexedPath.Create(filePath ?? _tempFilePath, DateTime.UtcNow, contentId);
 
-    private MemoryStream CreateStream(string? content = null) =>
-        new(System.Text.Encoding.UTF8.GetBytes(content ?? "content"));
+    // ----- File not found -----
 
-    private HashedContent CreateHashedContent(string? content = null) => HashedContent.Create(content ?? "content");
-
-    private IndexedPath CreateTitle(Guid? contentId = null, string? fileName = null) =>
-        IndexedPath.Create(fileName ?? _defaultFile.FileName, contentId ?? Guid.NewGuid());
-
-    private FileDocument CreateFileDocument(List<string>? titles = null, string? content = null, string? contentHash = null, string? s3Key = null) =>
-        FileDocument.Create(titles ?? [], content ?? "content", contentHash ?? "content", s3Key ?? "key");
-
-    // ----- Unhappy path TitleOnly -----
     [Fact]
-    public async Task ProcessIncomingFileAsync_OnlyTitleDuplicateFile()
+    public async Task ProcessIncomingFileAsync_FileNotFound_ReturnsFileProcessingFailed()
     {
         // Arrange
-
-        var existingContent = CreateHashedContent();
-        var existingTitle = CreateTitle(contentId: existingContent.Id);
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
-            .ReturnsAsync([existingTitle]);
+        var missing = FileData.Create(Path.Combine(_tempDir, "nonexistent.txt"), DateTime.UtcNow);
+        _pathRepo.Setup(r => r.GetByPathAsync(It.IsAny<string>())).ReturnsAsync((IndexedPath?)null);
 
         // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+        var result = await _sut.ProcessIncomingFileAsync(missing);
 
         // Assert
-        Assert.NotNull(result);
+        Assert.False(result.IsSuccess);
+        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+    }
+
+    // ----- File unchanged -----
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_FileUnchanged_ReturnsUnchangedDto()
+    {
+        // Arrange
+        var lastWriteTime = new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        var fileData = FileData.Create(_tempFilePath, lastWriteTime);
+        var content = CreateHashedContent();
+        var existingPath = IndexedPath.Create(_tempFilePath, lastWriteTime, content.Id);
+
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync(existingPath);
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(Guid.Empty, result.Value!.Id);
+    }
+
+    // ----- Full file (new content) -----
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_NewFile_NewContent_ReturnsSuccess()
+    {
+        // Arrange
+        var fileData = CreateFileData();
+        var content = CreateHashedContent();
+        var indexedPath = CreateIndexedPath(content.Id);
+        var document = FileDocument.Create([_tempFilePath], FileContent, content.Id.ToString());
+
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
+        _contentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>())).ReturnsAsync(content);
+        _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
+        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>())).ReturnsAsync(document);
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(indexedPath.Id, result.Value!.Id);
+        _contentRepo.Verify(r => r.CreateAsync(It.IsAny<HashedContent>()), Times.Once);
+        _pathRepo.Verify(r => r.CreateAsync(It.IsAny<IndexedPath>()), Times.Once);
+        _esRepo.Verify(r => r.IndexFileAsync(It.IsAny<FileDocument>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_NewFile_IndexFails_RollsBackAndReturnsIndexFailed()
+    {
+        // Arrange
+        var fileData = CreateFileData();
+        var content = CreateHashedContent();
+        var indexedPath = CreateIndexedPath(content.Id);
+
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
+        _contentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>())).ReturnsAsync(content);
+        _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
+        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>())).ThrowsAsync(new Exception("ES down"));
+        _pathRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>())).Returns(Task.CompletedTask);
+        _contentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>())).Returns(Task.CompletedTask);
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.Equal(AppErrors.IndexFailed, result.Error);
+        _pathRepo.Verify(r => r.DeleteAsync(indexedPath), Times.Once);
+        _contentRepo.Verify(r => r.DeleteAsync(content), Times.Once);
+    }
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_NewFile_DbFailureOnContentCreate_ReturnsFileProcessingFailed()
+    {
+        // Arrange
+        var fileData = CreateFileData();
+
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
+        _contentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>())).ThrowsAsync(new Exception("DB error"));
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+    }
+
+    // ----- Only path (existing content) -----
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_NewFile_ExistingContent_ReturnsSuccess()
+    {
+        // Arrange
+        var fileData = CreateFileData();
+        var content = CreateHashedContent();
+        var indexedPath = CreateIndexedPath(content.Id);
+        var otherPath = CreateIndexedPath(content.Id, "C:/other/file.txt");
+
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync(content);
+        _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([otherPath]);
+        _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
+        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        _esRepo.Verify(r => r.AddPathAsync(content.Id.ToString(), _tempFilePath), Times.Once);
+        _contentRepo.Verify(r => r.CreateAsync(It.IsAny<HashedContent>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ProcessIncomingFileAsync_DuplicateFile_ReturnsDuplicateFile()
+    {
+        // Arrange
+        var fileData = CreateFileData();
+        var content = CreateHashedContent();
+        var existingPath = CreateIndexedPath(content.Id, _tempFilePath);
+
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync(content);
+        _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([existingPath]);
+
+        // Act
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
+
+        // Assert
+        Assert.False(result.IsSuccess);
         Assert.Equal(AppErrors.DuplicateFile, result.Error);
     }
 
     [Fact]
-    public async Task ProcessIncomingFileAsync_OnlyTitleFailsToAddTitleDb()
+    public async Task ProcessIncomingFileAsync_NewFile_ExistingContent_IndexFails_RollsBackPath()
     {
         // Arrange
-        var existingContent = CreateHashedContent();
+        var fileData = CreateFileData();
+        var content = CreateHashedContent();
+        var indexedPath = CreateIndexedPath(content.Id);
+        var otherPath = CreateIndexedPath(content.Id, "C:/other/file.txt");
 
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
-            .ReturnsAsync([]);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ThrowsAsync(new Exception("Database connection failed"));
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
-    }
-
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_OnlyTitleFailsToAddTitleIndex()
-    {
-        // Arrange
-        var existingContent = CreateHashedContent();
-        var title = CreateTitle(existingContent.Id);
-
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
-            .ReturnsAsync([]);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>()))
-            .ThrowsAsync(new Exception("Failed to index file"));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
+        _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync(content);
+        _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([otherPath]);
+        _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
+        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception("ES down"));
+        _pathRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>())).Returns(Task.CompletedTask);
 
         // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+        var result = await _sut.ProcessIncomingFileAsync(fileData);
 
         // Assert
-        Assert.NotNull(result);
+        Assert.False(result.IsSuccess);
         Assert.Equal(AppErrors.IndexFailed, result.Error);
+        _pathRepo.Verify(r => r.DeleteAsync(indexedPath), Times.Once);
+        _contentRepo.Verify(r => r.DeleteAsync(It.IsAny<HashedContent>()), Times.Never);
     }
 
+    // ----- FileNotIndexedAsync (public helper) -----
+
     [Fact]
-    public async Task ProcessIncomingFileAsync_OnlyTitleRollbackFailed()
+    public async Task FileNotIndexedAsync_NewPath_CreatesAndReturns()
     {
         // Arrange
-        var existingContent = CreateHashedContent();
-        var title = CreateTitle(existingContent.Id);
-
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.GetPathsLinkedToContentAsync(existingContent.Id))
-            .ReturnsAsync([]);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>()))
-            .ThrowsAsync(new Exception("Failed to index file"));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()))
-            .ThrowsAsync(new Exception("failed rollback"));
+        var expected = NotIndexedPath.Create(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
+        _notIndexedRepo.Setup(r => r.GetByPath(_tempFilePath)).ReturnsAsync((NotIndexedPath?)null);
+        _notIndexedRepo.Setup(r => r.CreateAsync(It.IsAny<NotIndexedPath>())).ReturnsAsync(expected);
 
         // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+        var result = await _sut.FileNotIndexedAsync(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(AppErrors.RollbackFailed, result.Error);
-    }
-
-    // ----- Unhappy path Fullfile -----
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddContentDb()
-    {
-        // Arrange
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ThrowsAsync(new Exception("Database connection failed"));
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
+        _notIndexedRepo.Verify(r => r.CreateAsync(It.IsAny<NotIndexedPath>()), Times.Once);
     }
 
     [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddTitleDbRollbackIsFine()
+    public async Task FileNotIndexedAsync_ExistingPath_ReturnsExistingWithoutCreate()
     {
         // Arrange
-        var content = CreateHashedContent();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ThrowsAsync(new Exception("Database connection failed"));
-        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
+        var existing = NotIndexedPath.Create(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
+        _notIndexedRepo.Setup(r => r.GetByPath(_tempFilePath)).ReturnsAsync(existing);
 
         // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
+        var result = await _sut.FileNotIndexedAsync(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
-    }
-
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddTitleDbRollbackFailed()
-    {
-        // Arrange
-        var content = CreateHashedContent();
-        var title = CreateTitle();
-
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ThrowsAsync(new Exception("Database connection failed"));
-        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()))
-            .ThrowsAsync(new Exception("failed rollback"));
-
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.RollbackFailed, result.Error);
-    }
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToBucketRollbackIsFine()
-    {
-        // Arrange
-        var content = CreateHashedContent();
-        var s3Key = content.Id.ToString();
-        var title = CreateTitle();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
-            .ThrowsAsync(new Exception("Failed to add file to bucket"));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
-        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.FileProcessingFailed, result.Error);
-    }
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToBucketRollbackFailed()
-    {
-        // Arrange
-        var content = CreateHashedContent();
-        var title = CreateTitle();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
-            .ThrowsAsync(new Exception("Failed to add file to bucket"));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
-        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()))
-            .ThrowsAsync(new Exception("Failed to rollback"));
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.RollbackFailed, result.Error);
-    }
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToIndexRollbackIsFine()
-    {
-        // Arrange
-        var content = CreateHashedContent();
-        var s3Key = content.Id.ToString();
-        var title = CreateTitle();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
-            .ReturnsAsync(s3Key);
-        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
-            .ThrowsAsync(new Exception("Failed to index file"));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
-        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
-        _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()));
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.IndexFailed, result.Error);
-    }
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileFailedToAddFileToIndexRollbackFailed()
-    {
-        // Arrange
-        var content = CreateHashedContent();
-        var s3Key = content.Id.ToString();
-        var title = CreateTitle();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
-            .ReturnsAsync(s3Key);
-        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
-            .ThrowsAsync(new Exception("Failed to index file"));
-        _titleRepo.Setup(r => r.DeleteAsync(It.IsAny<IndexedPath>()));
-        _hashedContentRepo.Setup(r => r.DeleteAsync(It.IsAny<HashedContent>()));
-        _s3Repo.Setup(r => r.DeleteAsync(It.IsAny<string>()))
-            .ThrowsAsync(new Exception("Failed to rollback bucket"));
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(AppErrors.RollbackFailed, result.Error);
-    }
-
-    // ----- Happy Paths -----
-    [Fact]
-    public async Task ProcessIncomingFileAsync_FullFileEverythingWorks()
-    {
-        // Arrange
-        var content = CreateHashedContent();
-        var s3Key = content.Id.ToString();
-        var title = CreateTitle();
-        var fileDocument = CreateFileDocument();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync((HashedContent?)null);
-        _hashedContentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>()))
-            .ReturnsAsync(content);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _s3Repo.Setup(r => r.UploadAsync(It.IsAny<FileData>(), It.IsAny<Guid>()))
-            .ReturnsAsync(s3Key);
-        _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>()))
-            .ReturnsAsync(fileDocument);
-        var dto = FileProcessedDto.FromIndexedPath(title);
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(dto.Id, result.Value.Id);
-    }
-
-    [Fact]
-    public async Task ProcessIncomingFileAsync_OnlyTitleEverythingWorks()
-    {
-        // Arrange
-        var existingContent = CreateHashedContent();
-        var title = CreateTitle();
-
-        _hashedContentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>()))
-            .ReturnsAsync(existingContent);
-        _titleRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>()))
-            .ReturnsAsync(title);
-        _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>()));
-        var dto = FileProcessedDto.FromIndexedPath(title);
-
-        // Act
-        var result = await _sut.ProcessIncomingFileAsync(_defaultFile);
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(dto.Id, result.Value.Id);
+        Assert.Equal(existing.Id, result.Id);
+        _notIndexedRepo.Verify(r => r.CreateAsync(It.IsAny<NotIndexedPath>()), Times.Never);
     }
 }
-*/
