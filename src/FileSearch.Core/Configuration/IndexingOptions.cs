@@ -11,20 +11,13 @@ public class IndexingOptions
     public int IndexInterval { get; set; } = 30;
     public HashSet<string> TargetExtensions { get; set; } = [".txt", ".md"];
 
-    private IndexingOptions(string rootDirectory, bool includeSubDirectories,
-        int indexInterval, HashSet<string> targetExtensions)
+    public IndexingOptions() { }
+
+    public static IndexingOptions FromEntity(IndexingOptionsEntity entity) => new()
     {
-        RootDirectory = rootDirectory;
-        IncludeSubDirectories = includeSubDirectories;
-        IndexInterval = indexInterval;
-        TargetExtensions = targetExtensions;
-    }
-    
-    public static IndexingOptions FromEntity(IndexingOptionsEntity entity) =>
-        new(
-            entity.RootDirectory,
-            entity.IncludeSubDirectories,
-            entity.IndexInterval,
-            entity.TargetExtensions.Split(',').ToHashSet()
-        );
+        RootDirectory = entity.RootDirectory,
+        IncludeSubDirectories = entity.IncludeSubDirectories,
+        IndexInterval = entity.IndexInterval,
+        TargetExtensions = entity.TargetExtensions.Split(',').ToHashSet()
+    };
 }
