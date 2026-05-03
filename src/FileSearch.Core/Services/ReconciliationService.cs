@@ -1,6 +1,4 @@
-﻿using FileSearch.Core.Configuration;
-using FileSearch.Core.Models;
-using FileSearch.Core.Repository.Interfaces;
+﻿using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -32,8 +30,6 @@ public class ReconciliationService(IHashedContentRepository hashedContentRepo,
 			"Reconciliation complete — removed {DbCount} DB orphans, {EsCount} ES orphans",
 			deleteFromDb.Count,
 			deleteFromEs.Count);
-		
 	}
-	
 	
 }
