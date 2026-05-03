@@ -23,7 +23,7 @@ public class NotIndexedPathRepositoryTest
     public async Task CreateAsync_EntityPersists()
     {
         // Arrange
-        var path = NotIndexedPath.Create("C:/files/test.txt", NotIndexedPathType.File);
+        var path = NotIndexedPath.Create("C:/files/test.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
 
         // Act
         var result = await _repo.CreateAsync(path);
@@ -38,7 +38,7 @@ public class NotIndexedPathRepositoryTest
     public async Task GetByPath_EntityExists()
     {
         // Arrange
-        var path = NotIndexedPath.Create("C:/files/test.txt", NotIndexedPathType.File);
+        var path = NotIndexedPath.Create("C:/files/test.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
         await _repo.CreateAsync(path);
 
         // Act
@@ -69,9 +69,9 @@ public class NotIndexedPathRepositoryTest
     public async Task GetByPaths_EntitiesExist()
     {
         // Arrange
-        var path1 = NotIndexedPath.Create("C:/files/file1.txt", NotIndexedPathType.File);
-        var path2 = NotIndexedPath.Create("C:/files/file2.txt", NotIndexedPathType.File);
-        var path3 = NotIndexedPath.Create("C:/files/file3.txt", NotIndexedPathType.File);
+        var path1 = NotIndexedPath.Create("C:/files/file1.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
+        var path2 = NotIndexedPath.Create("C:/files/file2.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
+        var path3 = NotIndexedPath.Create("C:/files/file3.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
         await _repo.CreateAsync(path1);
         await _repo.CreateAsync(path2);
         await _repo.CreateAsync(path3);
@@ -91,7 +91,7 @@ public class NotIndexedPathRepositoryTest
     public async Task GetByPaths_NoEntitiesMatch()
     {
         // Arrange
-        var path = NotIndexedPath.Create("C:/files/existing.txt", NotIndexedPathType.File);
+        var path = NotIndexedPath.Create("C:/files/existing.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
         await _repo.CreateAsync(path);
 
         // Act
@@ -107,9 +107,9 @@ public class NotIndexedPathRepositoryTest
     public async Task GetAllByType_FileType_ReturnsOnlyFiles()
     {
         // Arrange
-        var file1 = NotIndexedPath.Create("C:/files/file1.txt", NotIndexedPathType.File);
-        var file2 = NotIndexedPath.Create("C:/files/file2.txt", NotIndexedPathType.File);
-        var dir = NotIndexedPath.Create("C:/files/subdir", NotIndexedPathType.Directory);
+        var file1 = NotIndexedPath.Create("C:/files/file1.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
+        var file2 = NotIndexedPath.Create("C:/files/file2.txt", NotIndexedPathType.File, FailureReason.IndexFailed);
+        var dir = NotIndexedPath.Create("C:/files/subdir", NotIndexedPathType.Directory, FailureReason.UnauthorizedAccess);
         await _repo.CreateAsync(file1);
         await _repo.CreateAsync(file2);
         await _repo.CreateAsync(dir);
@@ -128,9 +128,9 @@ public class NotIndexedPathRepositoryTest
     public async Task GetAllByType_DirectoryType_ReturnsOnlyDirectories()
     {
         // Arrange
-        var file = NotIndexedPath.Create("C:/files/file.txt", NotIndexedPathType.File);
-        var dir1 = NotIndexedPath.Create("C:/files/dir1", NotIndexedPathType.Directory);
-        var dir2 = NotIndexedPath.Create("C:/files/dir2", NotIndexedPathType.Directory);
+        var file = NotIndexedPath.Create("C:/files/file.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
+        var dir1 = NotIndexedPath.Create("C:/files/dir1", NotIndexedPathType.Directory, FailureReason.UnauthorizedAccess);
+        var dir2 = NotIndexedPath.Create("C:/files/dir2", NotIndexedPathType.Directory, FailureReason.UnauthorizedAccess);
         await _repo.CreateAsync(file);
         await _repo.CreateAsync(dir1);
         await _repo.CreateAsync(dir2);
@@ -149,7 +149,7 @@ public class NotIndexedPathRepositoryTest
     public async Task GetAllByType_NoEntitiesOfType()
     {
         // Arrange
-        var file = NotIndexedPath.Create("C:/files/file.txt", NotIndexedPathType.File);
+        var file = NotIndexedPath.Create("C:/files/file.txt", NotIndexedPathType.File, FailureReason.FileProcessingFailed);
         await _repo.CreateAsync(file);
 
         // Act
