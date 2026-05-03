@@ -130,6 +130,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
                     "if (ctx._source.paths != null) {ctx._source.paths.removeIf(item -> item == params.target);}")
                 .Params(p => p.Add("target", path))
             )
+            .Refresh()
         );
         
         if (!response.IsValidResponse)
@@ -144,6 +145,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
                     .Field(f => f.Id)
                     .Value(id))
             )
+            .Refresh()
         );
     }
 
