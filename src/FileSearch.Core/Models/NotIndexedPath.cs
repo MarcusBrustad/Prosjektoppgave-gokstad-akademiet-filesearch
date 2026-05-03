@@ -27,7 +27,7 @@ public class NotIndexedPath : IEntity
     {
         Id = Guid.NewGuid();
         FilePath = filePath;
-        Type = NotIndexedPathType.File;
+        Type = type;
         Reason = reason;
     }
     
