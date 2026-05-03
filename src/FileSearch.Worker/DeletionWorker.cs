@@ -6,6 +6,7 @@ namespace FileSearch.Worker;
 public class DeletionWorker(ILogger<DeletionWorker> logger,
     IServiceScopeFactory scopeFactory) : BackgroundService
 {
+    //TODO: Fix ext
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         while(!ct.IsCancellationRequested)
