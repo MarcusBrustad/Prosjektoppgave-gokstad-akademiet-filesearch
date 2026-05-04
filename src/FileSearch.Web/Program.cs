@@ -12,8 +12,8 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddHttpClient<IFilesearchApiClient, FilesearchApiClient>()
     .ConfigureHttpClient((sp, client) =>
     {
-        // addres to
-        client.BaseAddress = new Uri("https://localhost:7198");
+        var baseAddress = builder.Configuration["ApiSettings:BaseAddress"]!;
+        client.BaseAddress = new Uri(baseAddress);
     });
 
 await builder.Build().RunAsync();
