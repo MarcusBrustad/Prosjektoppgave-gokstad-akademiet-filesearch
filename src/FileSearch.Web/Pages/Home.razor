@@ -1,7 +1,43 @@
-﻿@page "/"
+@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>FileSearch</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="container py-4">
+    <div class="mb-5">
+        <h1 class="mb-3">FileSearch</h1>
+        <div class="lead text-muted">
+            <p>
+                FileSearch lets you search the contents of files on your machine using full-text search
+                powered by Elasticsearch — returning relevant results in seconds, with the matching text highlighted.
+            </p>
+            <p>
+                To get started, head to <strong>Index Configuration</strong> to specify which folder to index
+                and how often it should run. Once indexing is complete, use the <strong>File Search</strong> page
+                to search across all indexed files.
+            </p>
+        </div>
+    </div>
 
-Welcome to your new app.
+    <div class="row g-4">
+        <div class="col-md-6">
+            <a href="/filesearch" class="text-decoration-none">
+                <div class="card nav-card h-100 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="card-title">File Search</h5>
+                        <p class="card-text text-muted">Search through your indexed files using keywords.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/indexing" class="text-decoration-none">
+                <div class="card nav-card h-100 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="card-title">Index Configuration</h5>
+                        <p class="card-text text-muted">Configure which folders and file types to index.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
