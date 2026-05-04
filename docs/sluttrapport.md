@@ -20,7 +20,7 @@ Målet til prosjektet har vært å lage en effektiv måte for brukere å søke g
 - .NET 10 / ASP.NET Core (backend API og worker)
 - Blazor WebAssembly (frontend)
 - Elasticsearch 8.17 (søkemotor)
-- SQLite med Entity Framework Core (lokal database for tilstandshåndtering)
+- MySQL med Entity Framework Core / Pomelo (database for tilstandshåndtering)
 - GitHub / GitHub Projects (versjonskontroll og oppgavestyring)
 
 ### Hovedutfordringer og hvordan de ble løst:
@@ -114,7 +114,7 @@ Systemet er bygget i C# på .NET 10 og er delt opp i fire prosjekter:
 
 ### Databasevalg og oppsett (SQL, NoSQL, ORM-bruk, migreringer):
 
-Vi bruker **SQLite** som lokal database for tilstandshåndtering, med **Entity Framework Core** som ORM. Databasen lagrer:
+Vi bruker **MySQL** som database for tilstandshåndtering, med **Entity Framework Core** og Pomelo-provideren som ORM. Databasen lagrer:
 
 - `HashedContent` — SHA-256-hash av indeksert filinnhold, med kobling til tilhørende stier
 - `IndexedPath` — fullstendig filsti, `LastWriteTime`, og koblings-ID til `HashedContent`
@@ -148,7 +148,7 @@ Hele systemet kjøres lokalt i **Docker** via Docker Compose. Elasticsearch 8.17
 
 Systemet leverer MVP-kravene:
 
-- Automatisk og korrekt indeksering av `.txt`, `.md`, `.pdf`, `.docx`, `.xlsx`, `.pptx` og `.odt`-filer
+- Automatisk og korrekt indeksering av `.txt`, `.md`, `.pdf`, `.docx`, `.xlsx`, `.pptx` og `.odt`-filer — binærformater håndteres via Elasticsearch sitt `ingest-attachment`-plugin (Apache Tika)
 - Søk på enkeltord og fritekst med relevansrangering via Elasticsearch
 - Uthevede utdrag fra filinnholdet i søkeresultatene (highlighting)
 - Konfigurerbar indekseringsintervall, rotkatalog, støtte for undermapper og filtype-filtrering
@@ -175,7 +175,7 @@ Vi valgte en **modulær monolitt** delt i fire prosjekter: `Api`, `Core`, `Worke
 
 `Worker`-prosjektet kjører som en bakgrunnsprosess adskilt fra API-et, noe som gjør at tung indeksering ikke blokkerer søkeforespørsler. Denne splittingen fungerte bra i praksis.
 
-En svakhet er at databasen (`SQLite`) og Elasticsearch deles mellom `Api` og `Worker` uten noe meldingssystem imellom — en hendelsesdrevet arkitektur (f.eks. med MassTransit eller en channel) ville gitt bedre løskobling. `DeletionService` bruker allerede en `Channel<string>` internt som et steg i riktig retning.
+En svakhet er at databasen (MySQL) og Elasticsearch deles mellom `Api` og `Worker` uten noe meldingssystem imellom — en hendelsesdrevet arkitektur (f.eks. med MassTransit eller en channel) ville gitt bedre løskobling. `DeletionService` bruker allerede en `Channel<string>` internt som et steg i riktig retning.
 
 ### Erfaringer fra utviklingsprosessen og eventuelle forbedringsforslag:
 
@@ -186,7 +186,6 @@ Forbedringsforslag:
 - Brukerkontoer med per-bruker indekskonfigurasjoner og boosting av egne filer
 - Paginering av søkeresultater i frontend
 - Fuzzy search for toleranse mot skrivefeil
-- Støtte for `ingest-attachment`-plugin for bedre håndtering av binærformater som PDF
 
 ## Konklusjon og videre arbeid
 
@@ -204,7 +203,6 @@ En annen utfordring var at prosjektets omfang endret seg underveis: vi startet m
 - **Paginering** — implementer `from`/`size`-paginering i søkeendepunktet og frontend
 - **Fuzzy search** — legg til `fuzziness: "AUTO"` i søkekallet for toleranse mot skrivefeil (fase 2)
 - **Brukerkontoer** — per-bruker indekskonfigurasjoner, favoritter og boosting av egne filer
-- **PDF-støtte via ingest-attachment** — bytt ut Base64-tilnærmingen med Elasticsearch sitt native attachment-plugin for bedre indeksering av binærformater
 - **Hendelsesdrevet sletting** — bruk en felles `Channel` eller meldingskø mellom API og worker for å lette på direktekoblingen mot databasen
 
 ### Lærdommer og erfaringer som kan brukes i fremtidige backend-prosjekter:
