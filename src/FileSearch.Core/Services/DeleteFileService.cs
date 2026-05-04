@@ -16,7 +16,7 @@ public class DeleteFileService(
     {
         try
         {
-            var pathsToDelete = await indexedPathRepo.GetByBasePathAsync(path);
+            var pathsToDelete = (await indexedPathRepo.GetByBasePathAsync(path)).ToList();
 
             var anyFailed = false;
             foreach (var indexedPath in pathsToDelete)
@@ -28,7 +28,10 @@ public class DeleteFileService(
                     logger.LogWarning("Failed to delete path {Path}: {Error}", indexedPath.FilePath, result.Error);
                 }
             }
-            return anyFailed ? AppErrors.FileDeletionFailed : Result.Success();
+
+            // Single-file deletion: propagate failure so the caller knows it didn't work.
+            // Directory deletion: best-effort — partial failures are already logged as warnings.
+            return anyFailed && pathsToDelete.Count == 1 ? AppErrors.FileDeletionFailed : Result.Success();
         }
         catch (Exception ex)
         {
