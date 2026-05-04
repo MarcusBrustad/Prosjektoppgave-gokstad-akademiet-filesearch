@@ -8,7 +8,7 @@ public class FileDocument
     public string Id { get; set; } 
     [JsonPropertyName("paths")] public List<string> FilePaths { get; set; } 
     
-    [JsonPropertyName("innhold"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonPropertyName("content"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Content { get; set; }
     
     [JsonPropertyName("data"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

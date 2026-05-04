@@ -1,0 +1,22 @@
+﻿.clickable-path {
+    cursor: copy;
+    font-size: 0.875rem;
+    word-break: break-all; /* Viktig for lange stier */
+    transition: color 0.15s ease;
+}
+
+/* Gir en subtil indikasjon på hover uten å bruke en boks */
+.clickable-path:hover {
+    color: #0d6efd; /* Bootstrap primærfarge */
+    text-decoration: underline;
+}
+
+/* Enkel animasjon for "Kopiert!"-merket */
+.animate-pop {
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-5px); }
+    to { opacity: 1; transform: translateX(0); }
+}

@@ -19,6 +19,8 @@ public class IndexingService(
         var stack = new Stack<string>();
         stack.Push(root);
 
+        int indexed = 0, unchanged = 0, failed = 0, skipped = 0;
+
         while (stack.Count > 0 && !ct.IsCancellationRequested)
         {
             var currentDir = stack.Pop();
@@ -31,11 +33,24 @@ public class IndexingService(
                     {
                         await processingService.FileNotIndexedAsync(file, NotIndexedPathType.File,
                             FailureReason.UnsupportedExtension);
+                        skipped++;
                         continue;
                     }
 
-                    await processingService.ProcessIncomingFileAsync(FileData.Create(file, File.GetLastWriteTimeUtc(file)));
+                    var result = await processingService.ProcessIncomingFileAsync(FileData.Create(file, File.GetLastWriteTimeUtc(file)));
 
+                    if (result.IsSuccess)
+                    {
+                        if (result.Value?.Id == Guid.Empty)
+                            unchanged++;
+                        else
+                            indexed++;
+                    }
+                    else
+                    {
+                        failed++;
+                        logger.LogError("Failed: {File} - {Error}", Path.GetFileName(file), result.Error?.Description);
+                    }
                 }
 
                 if (!recursive)
@@ -52,6 +67,10 @@ public class IndexingService(
 
             await Task.Yield();
         }
+
+        logger.LogInformation(
+            "Indexing complete — Indexed: {Indexed} | Unchanged: {Unchanged} | Failed: {Failed} | Skipped: {Skipped}",
+            indexed, unchanged, failed, skipped);
 
         return Result.Success();
     }

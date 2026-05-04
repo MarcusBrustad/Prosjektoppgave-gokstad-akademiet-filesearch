@@ -37,17 +37,37 @@
                         <div class="card-body">
                             @if (item.Highlights.Count > 0)
                             {
-                                <div class="mb-22">
+                                <div class="mb-2">
                                     @foreach (var snippet in item.Highlights.Take(2).Select(CleanSnippet))
                                     {
-                                        <p class="text-mmuted small fst-italic mb-1 border-start border-2 ps-2">@((MarkupString)snippet)</p>
+                                        <p class="text-muted small fst-italic mb-1 border-start border-2 ps-2">@((MarkupString)snippet)</p>
                                     }
                                 </div>
                             }
+                            else if (item.ContentPreview is not null)
+                            {
+                                <div class="mb-2">
+                                    <p class="text-muted small fst-italic mb-1 border-start border-2 ps-2">@StripMarkdown(item.ContentPreview)…</p>
+                                </div>
+                            }
+                            <hr />
                             <div class="d-flex flex-column gap-1">
                                 @foreach (var path in item.Paths)
                                 {
-                                    <a href="@ToFileUri(path)" class="text-break small">@path</a>
+                                    <div class="mb-1">
+                                        <span class="clickable-path @(lastCopiedPath == path ? "text-success fw-bold" : "")"
+                                              @onclick="() => CopyPath(path)"
+                                              title="Click to copy path">
+                                            @path
+                                        </span>
+
+                                        @if (lastCopiedPath == path)
+                                        {
+                                            <span class="ms-2 badge rounded-pill bg-success animate-pop" style="font-size: 0.7rem;">
+                                                <i class="bi bi-check-lg"></i> Copied!
+                                            </span>
+                                        }
+                                    </div>
                                 }
                             </div>
                         </div>

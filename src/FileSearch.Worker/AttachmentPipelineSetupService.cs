@@ -47,16 +47,36 @@ public class AttachmentPipelineSetupService(
           },
           "mappings": {
             "properties": {
-              "paths":   { "type": "text", "analyzer": "tittel_analyzer" },
-              "innhold": { "type": "text", "analyzer": "ngram_analyzer" },
+              "paths":   { 
+                "type": "text", 
+                "analyzer": "tittel_analyzer"
+              },
+              "content": { 
+                "type": "text", 
+                "analyzer": "ngram_analyzer",
+                "fields" : {
+                  "raw" : {
+                    "type": "text",
+                    "analyzer" : "standard"
+                  }
+                }
+              },
               "attachment": {
                 "properties": {
-                  "content":      { "type": "text", "analyzer": "ngram_analyzer" },
+                  "content": { 
+                    "type": "text", 
+                    "analyzer": "ngram_analyzer",
+                    "fields" : {
+                      "raw" : {
+                        "type": "text",
+                        "analyzer" : "standard"
+                       }
+                     } 
+                  },
                   "content_type": { "type": "keyword" },
                   "language":     { "type": "keyword" }
                 }
               },
-              "content_hash": { "type": "keyword" },
               "lastet_opp":   { "type": "date" }
             }
           }

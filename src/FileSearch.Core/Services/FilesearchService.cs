@@ -10,12 +10,16 @@ public class FilesearchService(IElasticsearchFileRepository elasticsearchFileRep
     public async Task<Result<IEnumerable<FilesearchDto>>> SearchFilesAsync(string searchString)
     {
         var results = await elasticsearchFileRepo.SearchAsync(searchString);
-        return results.Select(r => 
-            FilesearchDto.FromSearchResult(
+        return results.Select(r =>
+        {
+            var preview = r.Document.Content is { Length: > 0 }
+                ? r.Document.Content[..Math.Min(300, r.Document.Content.Length)].Trim()
+                : null;
+
+            return FilesearchDto.FromSearchResult(
                 [..r.Document.FilePaths],
-                [..r.Highlights
-                    .SelectMany(p => p
-                        .Parts)])
-            ).ToList();
+                [..r.Highlights.SelectMany(p => p.Parts)],
+                preview);
+        }).ToList();
     }
 }
