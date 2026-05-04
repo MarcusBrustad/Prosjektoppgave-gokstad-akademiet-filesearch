@@ -45,7 +45,11 @@ Første oppstart tar litt tid — Elasticsearch-imagen bygges med `ingest-attach
 Worker må kjøres på maskinen der filene du vil indeksere ligger, siden den trenger tilgang til filsystemet.
 
 ```bash
+# To run in current terminal:
 dotnet run --project src/FileSearch.Worker
+
+# To run worker in its own terminal window:
+.\start-worker.ps1
 ```
 
 ---
