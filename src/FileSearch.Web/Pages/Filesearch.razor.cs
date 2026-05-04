@@ -2,11 +2,14 @@
 using FileSearch.Web.Models;
 using FileSearch.Web.Services;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace FileSearch.Web.Pages;
 
 public partial class Filesearch : ComponentBase
 {
+    [Inject] private IJSRuntime JSRuntime { get; set; }
+        
     [Inject] private IFilesearchApiClient ApiClient { get; set; } = default!;
 
     private string _query = string.Empty;
@@ -22,4 +25,33 @@ public partial class Filesearch : ComponentBase
         _result = await ApiClient.GetFilesearch(_query);
         _loading = false;
     }
+
+    private string? lastCopiedPath;
+
+    private async Task CopyPath(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+
+        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", path);
+        
+        lastCopiedPath = path;
+        StateHasChanged(); // Viser "Kopiert!" umiddelbart
+
+        await Task.Delay(2000);
+
+        // Sjekk om vi skal fjerne feedback (hvis ikke brukeren har klikket på noe annet i mellomtiden)
+        if (lastCopiedPath == path)
+        {
+            lastCopiedPath = null;
+            StateHasChanged();
+        }
+    }
+
+    private string GetbuttonClass(string path) =>
+        lastCopiedPath == path ? "btn-success" : "btn-outline-primary";
+    private string GetIconClass(string path) => 
+        lastCopiedPath == path ? "bi bi-check-lg" : "bi bi-clipboard";
+
+    private string GetButtonText(string path) => 
+        lastCopiedPath == path ? "Kopiert!" : "Kopier sti";
 }

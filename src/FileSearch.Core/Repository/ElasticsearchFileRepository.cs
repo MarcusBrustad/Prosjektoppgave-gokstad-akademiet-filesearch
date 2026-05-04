@@ -51,20 +51,26 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     
     public async Task<List<FileSearchResult>> SearchAsync(string keyword)
     {
+        bool multiple = !string.IsNullOrWhiteSpace(keyword) && keyword.Any(char.IsWhiteSpace);
         var response = await es.SearchAsync<FileDocument>(s => s
             .Size(5)
             .Query(q => q
                 .MultiMatch(m => m
                     .Query(keyword)
-                    .Fields(new Field[] { "innhold", "attachment.content" })
+                    .Fields(new Field[] {
+                        "content",
+                        "attachment.content",
+                    })
+                    .Type(TextQueryType.MostFields)
                     .Operator(Operator.Or)
+                    .MinimumShouldMatch(multiple ? "90%" : "100%")
                 )
             )
             .Highlight(h => h
                 .FragmentSize(450)
                 .NumberOfFragments(2)
                 .Fields(f => f
-                    .Add("innhold", new HighlightFieldDescriptor<FileDocument>())
+                    .Add("content", new HighlightFieldDescriptor<FileDocument>())
                     .Add("attachment.content", new HighlightFieldDescriptor<FileDocument>())
                 )
             )
@@ -73,15 +79,16 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         if (!response.IsValidResponse)
             throw new Exception($"Search failed: {response.DebugInformation}");
         
-        return response.Hits.Select(hit =>
-        {
-            var highlights = hit.Highlight?.Select(kvp =>
+        var maxScore = response.MaxScore ?? 0;
+        return response.Hits
+            .Where(hit => hit.Score > maxScore * 0.6)
+            .Select(hit => {
+                var highlights = hit.Highlight?.Select(kvp =>
                 HighlightEntry.Create(kvp.Key, kvp.Value.ToList())
-            ).ToList() ?? [];
-
-            return FileSearchResult.Create(hit.Source!, highlights, hit.Score);
-
-        }).ToList();
+                ).ToList() ?? [];
+                
+                return FileSearchResult.Create(hit.Source!, highlights, hit.Score);
+            }).ToList();
     }
 
     public async Task<List<FileDocument>> GetAllAsync()
