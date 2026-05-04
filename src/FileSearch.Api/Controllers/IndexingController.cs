@@ -13,6 +13,9 @@ public class IndexingController(
     [HttpPost]
     public async Task<IActionResult> StartIndexingAsync([FromBody] IndexingOptions options)
     {
+        if (Uri.TryCreate(options.RootDirectory, UriKind.Absolute, out var uri) && uri.IsFile)
+            options.RootDirectory = uri.LocalPath;
+
         await indexingOptionsRepository.UpsertAsync(options);
         return Ok();
     }

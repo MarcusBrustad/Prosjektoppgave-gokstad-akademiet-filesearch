@@ -19,6 +19,7 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
+builder.Services.AddTransient<RequestLoggingMiddleware>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -36,6 +37,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseCors();
 app.UseHttpsRedirection();
