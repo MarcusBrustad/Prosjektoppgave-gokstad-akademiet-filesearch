@@ -18,12 +18,12 @@ public class ReconciliationService(IHashedContentRepository hashedContentRepo,
 		
 		// -- Check and delete from db --
 		var deleteFromDb = dbResult.Where(d => !esIds.Contains(d.Id.ToString())).ToList();
-		if (deleteFromDb.Any())
+		if (deleteFromDb.Count > 0)
 			await hashedContentRepo.DeleteManyAsync(deleteFromDb);
 		
 		
 		var deleteFromEs = esIds.Except(dbIds).ToList();
-		if (deleteFromEs.Any())
+		if (deleteFromEs.Count > 0)
 			await esRepo.DeleteManyAsync(deleteFromEs);
 		
 		logger.LogInformation(
