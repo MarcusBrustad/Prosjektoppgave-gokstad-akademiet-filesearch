@@ -11,13 +11,15 @@ builder.AddSerilog();
 builder.Services.AddCoreServices(builder.Configuration);
 builder.Services.AddElasticsearch(builder.Configuration);
 
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins("https://localhost:7185", "http://localhost:5226")
+    .WithOrigins(corsOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
+builder.Services.AddTransient<RequestLoggingMiddleware>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -35,6 +37,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseCors();
 app.UseHttpsRedirection();

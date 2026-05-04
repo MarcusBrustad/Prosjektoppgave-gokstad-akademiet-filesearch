@@ -7,10 +7,7 @@ namespace FileSearch.Api.Controllers;
 
 [ApiController]
 [Route("/api/file")]
-public class ElasticSearchController(
-    IFileProcessingService processingService, 
-    IFilesearchService searchService) 
-    : ApiControllerBase
+public class ElasticSearchController(IFilesearchService searchService) : ApiControllerBase
 {
 
     [HttpGet]
