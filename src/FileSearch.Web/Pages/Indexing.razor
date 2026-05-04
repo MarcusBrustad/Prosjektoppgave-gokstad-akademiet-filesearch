@@ -1,40 +1,74 @@
-﻿@page "/indexing"
+@page "/indexing"
 
+<PageTitle>Index Configuration</PageTitle>
 
-<div class="container">
-    <input type="text" @bind="_rootDirectory" placeholder="Target folder..."/>
-    <input type="checkbox" name="sub-directories" value="Include" @bind="_includeSubDirectories"/>
-    <input type="number" name="interval" min="0" @bind="_interval"/>
-    <br/>
-    Extensions
-    <div >
-        <label for="md">.md</label>
-        <input id="md" type="checkbox" name="md" value=".md" @bind="_includeMd"/>
-        <label for="txt">.txt</label>
-        <input id="txt" type="checkbox" name="txt" value=".txt" @bind="_includeTxt"/>
-        <label for="pdf">.pdf</label>
-        <input id="pdf" type="checkbox" name="pdf" value=".pdf" @bind="_includePdf"/>
-        <label for="docx">.docx</label>
-        <input id="docx" type="checkbox" name="docx" value=".docx" @bind="_includeDocx"/>
-        <label for="xlsx">.xlsx</label>
-        <input id="xlsx" type="checkbox" name="xlsx" value=".xlsx" @bind="_includeXlsx"/>
-        <label for="pptx">.pptx</label>
-        <input id="pptx" type="checkbox" name="pptx" value=".pptx" @bind="_includePptx"/>
-        <label for="odt">.odt</label>
-        <input id="odt" type="checkbox" name="odt" value=".odt" @bind="_includeOdt"/>
+<div class="container py-4">
+    <h2 class="mb-4">Index Configuration</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Root Directory</label>
+                <input type="text" class="form-control" @bind="_rootDirectory" placeholder="e.g. C:\Documents\" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Index Interval <span class="text-muted fw-normal">(minutes)</span></label>
+                <input type="number" class="form-control" style="max-width: 140px" min="1" @bind="_interval" />
+            </div>
+
+            <div class="mb-4 form-check">
+                <input type="checkbox" class="form-check-input" id="subDirs" @bind="_includeSubDirectories" />
+                <label class="form-check-label" for="subDirs">Include subdirectories</label>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">File Extensions</label>
+                <div class="d-flex flex-wrap gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-md" @bind="_includeMd" />
+                        <label class="form-check-label" for="ext-md">.md</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-txt" @bind="_includeTxt" />
+                        <label class="form-check-label" for="ext-txt">.txt</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-pdf" @bind="_includePdf" />
+                        <label class="form-check-label" for="ext-pdf">.pdf</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-docx" @bind="_includeDocx" />
+                        <label class="form-check-label" for="ext-docx">.docx</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-xlsx" @bind="_includeXlsx" />
+                        <label class="form-check-label" for="ext-xlsx">.xlsx</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-pptx" @bind="_includePptx" />
+                        <label class="form-check-label" for="ext-pptx">.pptx</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="ext-odt" @bind="_includeOdt" />
+                        <label class="form-check-label" for="ext-odt">.odt</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" @onclick="StartIndexing">Save Configuration</button>
+        </div>
     </div>
-    <button class="btn btn-primary" @onclick="StartIndexing">Submit</button>
+
+    @if (_result is not null)
+    {
+        @if (!_result.IsSuccess)
+        {
+            <div class="alert alert-danger">@_result.ErrorMessage</div>
+        }
+        else
+        {
+            <div class="alert alert-success">Configuration saved successfully.</div>
+        }
+    }
 </div>
-
-@if (_result is not null)
-{
-    @if (!_result.IsSuccess)
-    {
-        <div>@_result.ErrorMessage</div>
-    }
-    else
-    {
-        <div>It worked</div>
-    }
-}
-
