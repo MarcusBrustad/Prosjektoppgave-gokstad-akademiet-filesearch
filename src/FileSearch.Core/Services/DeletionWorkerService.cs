@@ -1,15 +1,24 @@
 ﻿using System.Threading.Channels;
 using FileSearch.Core.Configuration;
 using FileSearch.Core.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace FileSearch.Core.Services;
 
-public class DeletionWorkerService(IDeleteFileService delFileService,ILogger<DeletionWorkerService> logger) : IDeletionWorkerService
+public partial class DeletionWorkerService(
+    IDeleteFileService delFileService,
+    ILogger<DeletionWorkerService> logger,
+    IConfiguration configuration) : IDeletionWorkerService
 {
     public async Task StartWatchingAsync(IndexingOptions options, CancellationToken ct)
     {
         var channel = Channel.CreateUnbounded<string>();
+        var deletedCount = 0;
+
+        var auditLogPath = configuration["DeletionAudit:LogPath"]
+            ?? Path.Combine("logs", "deletion-audit.log");
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(auditLogPath))!);
 
         using var watcher = new FileSystemWatcher(options.RootDirectory);
         watcher.IncludeSubdirectories = options.IncludeSubDirectories;
@@ -25,10 +34,23 @@ public class DeletionWorkerService(IDeleteFileService delFileService,ILogger<Del
 
         watcher.EnableRaisingEvents = true;
 
-        await foreach (var path in channel.Reader.ReadAllAsync(ct))
+        try
         {
-            await delFileService.DeleteFileAsync(path);
-        }    
+            await foreach (var path in channel.Reader.ReadAllAsync(ct))
+            {
+                var result = await delFileService.DeleteFileAsync(path);
+                if (result.IsSuccess)
+                {
+                    deletedCount++;
+                    LogDeletedFromIndexFilepath(logger, path);
+                    await File.AppendAllTextAsync(auditLogPath, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} | DELETED | {path}{Environment.NewLine}", ct);
+                }
+            }
+        }
+        finally
+        {
+            logger.LogInformation("DeletionWorker stopping. Deleted {Count} files this session.", deletedCount);
+        }
     }
     
     private string NormalizePath(string path, IndexingOptions options)
@@ -37,4 +59,7 @@ public class DeletionWorkerService(IDeleteFileService delFileService,ILogger<Del
             return path;
         return Path.TrimEndingDirectorySeparator(path) + Path.DirectorySeparatorChar;
     }
+
+    [LoggerMessage(LogLevel.Information, "Deleted from index: {FilePath}")]
+    static partial void LogDeletedFromIndexFilepath(ILogger<DeletionWorkerService> logger, string FilePath);
 }
