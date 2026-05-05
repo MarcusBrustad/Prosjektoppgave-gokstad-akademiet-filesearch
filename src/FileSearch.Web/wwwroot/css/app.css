@@ -105,6 +105,13 @@ code {
     color: #c02d76;
 }
 
+em {
+    background-color: #fff3cd;
+    font-style: normal;
+    border-radius: 2px;
+    padding: 0 2px;
+}
+
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
     color: var(--bs-secondary-color);
     text-align: end;

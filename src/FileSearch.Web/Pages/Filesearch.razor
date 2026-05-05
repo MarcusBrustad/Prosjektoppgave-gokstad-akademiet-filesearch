@@ -55,13 +55,13 @@
                                 @foreach (var path in item.Paths)
                                 {
                                     <div class="mb-1">
-                                        <span class="clickable-path @(lastCopiedPath == path ? "text-success fw-bold" : "")"
+                                        <span class="clickable-path @(_lastCopiedPath == path ? "text-success fw-bold" : "")"
                                               @onclick="() => CopyPath(path)"
                                               title="Click to copy path">
                                             @path
                                         </span>
 
-                                        @if (lastCopiedPath == path)
+                                        @if (_lastCopiedPath == path)
                                         {
                                             <span class="ms-2 badge rounded-pill bg-success animate-pop" style="font-size: 0.7rem;">
                                                 <i class="bi bi-check-lg"></i> Copied!

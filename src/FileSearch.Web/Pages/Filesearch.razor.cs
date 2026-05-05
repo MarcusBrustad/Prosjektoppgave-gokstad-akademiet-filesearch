@@ -26,7 +26,7 @@ public partial class Filesearch : ComponentBase
         _loading = false;
     }
 
-    private string? lastCopiedPath;
+    private string? _lastCopiedPath;
 
     private async Task CopyPath(string path)
     {
@@ -34,24 +34,24 @@ public partial class Filesearch : ComponentBase
 
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", path);
         
-        lastCopiedPath = path;
+        _lastCopiedPath = path;
         StateHasChanged(); // Viser "Kopiert!" umiddelbart
 
         await Task.Delay(2000);
 
         // Sjekk om vi skal fjerne feedback (hvis ikke brukeren har klikket på noe annet i mellomtiden)
-        if (lastCopiedPath == path)
+        if (_lastCopiedPath == path)
         {
-            lastCopiedPath = null;
+            _lastCopiedPath = null;
             StateHasChanged();
         }
     }
 
     private string GetbuttonClass(string path) =>
-        lastCopiedPath == path ? "btn-success" : "btn-outline-primary";
+        _lastCopiedPath == path ? "btn-success" : "btn-outline-primary";
     private string GetIconClass(string path) => 
-        lastCopiedPath == path ? "bi bi-check-lg" : "bi bi-clipboard";
+        _lastCopiedPath == path ? "bi bi-check-lg" : "bi bi-clipboard";
 
     private string GetButtonText(string path) => 
-        lastCopiedPath == path ? "Kopiert!" : "Kopier sti";
+        _lastCopiedPath == path ? "Kopiert!" : "Kopier sti";
 }
