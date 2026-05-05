@@ -52,7 +52,7 @@ Hadde vi hatt ukentlige møter hvor vi går over status, hva som trengs å gjør
 
 Systemet ble levert som et fungerende MVP som kan indeksere og søke gjennom lokale tekstfiler. Bakgrunnsworkeren overvåker kontinuerlig en valgt mappe, oppdager endringer via `LastWriteTime` og SHA-256-hashing, og holder Elasticsearch-indeksen synkronisert. Frontenden gir en enkel opplevelse for både konfigurering av indeksering og søk med uthevede treff.
 
-Mulige forbedringer fremover inkluderer støtte for flere filtyper (f.eks. ved hjelp av Elasticsearch sitt `ingest-attachment`-plugin), brukerkontoer med personlige mapper og prioritering av egne filer i søkeresultater, samt en mer avansert søkeopplevelse med fuzzy search og paginering.
+Mulige forbedringer fremover inkluderer brukerkontoer med prioritering av utvalgte mapper eller filtyper i søkeresultater, samt en mer avansert søkeopplevelse med fuzzy search og paginering.
 
 ## Innledning
 
