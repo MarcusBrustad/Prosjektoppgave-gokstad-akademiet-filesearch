@@ -195,11 +195,11 @@ Vi fokuserte på **enhetstester** for alle services og repositories. Testene avd
 
 For integrasjonstesting valgte vi manuell end-to-end testing fremfor automatiserte integrasjonstester. Vi testet systemet ved å kjøre hele stacken lokalt, velge reelle mapper med forskjellige filtyper, og verifisere at indeksering, søk og slettedeteksjon fungerte som forventet. Vi så ikke verdien av å bruke tid på å sette opp automatiserte integrasjonstester når vi like gjerne kunne starte hele systemet og teste det direkte — det tok kortere tid og ga oss bedre oversikt over hvordan alt fungerte sammen i praksis.
 
-Under manuell testing fant vi ut at en PDF-fil hadde havnet i ES uten å være registrert i databasen. Det skjedde fordi rollback-mekanismen feilet stille etter at ES-indekseringen hadde gått gjennom, men før DB-skrivingen fullførte. Da vi siden slettet filen fra disk, fant `DeleteFileAsync` ingen rad i `IndexedPaths` å jobbe med, loopet over en tom liste, og returnerte `Result.Success()` — som om alt gikk bra. Filen ble logget som slettet, men lå fortsatt i ES.
+Under manuell testing oppdaget vi at en PDF-fil lå i ES uten å være registrert i databasen. Vi er ikke helt sikre på hva som gikk galt — audit-loggen viste at filen ble indeksert og siden slettet, men dokumentet ble liggende i ES. Det kan ha skjedd fordi rollback-mekanismen feilet stille under indeksering, eller fordi noe i sletteprosessen ikke fungerte som forventet. Vi sjekket ikke tilstanden i ES før vi slettet filen, så vi kan ikke si sikkert hvor feilen oppsto.
 
-Dette er en kjent svakhet når man skriver til to datakilder uten transaksjonsstøtte — noe vi allerede hadde dokumentert. `ReconciliationWorkerService` er ment å håndtere akkurat dette: den går gjennom alle dokumenter i ES og sammenligner mot `HashedContent` i databasen. Dokumenter som finnes i ES men ikke i DB blir slettet ved neste kjøring, så systemet retter seg selv over tid.
+Det vi vet er at `DeleteFileAsync` fant ingen rad i `IndexedPaths` å jobbe med, loopet over en tom liste, og returnerte `Result.Success()` — som om alt gikk bra. Filen ble logget som slettet, men lå fortsatt i ES. Dette er en liten bug som er enkel å fikse — `DeleteFileAsync` burde returnere tidlig uten å logge suksess når den ikke finner noen rader å slette.
 
-Vi oppdaget også at `DeleteFileAsync` burde returnere tidlig uten å logge suksess når den ikke finner noen rader å slette — siden ingenting faktisk skjer. Det er en liten bug vi ikke fikk tid til å fikse, men den er enkel å rette i etterkant.
+`ReconciliationWorkerService` er ment å håndtere inkonsistenser som dette: den sammenligner alle dokumenter i ES mot `HashedContent` i databasen, og sletter dokumenter som finnes i ES men ikke i DB ved neste kjøring. Systemet retter altså seg selv over tid.
 
 ### Evaluering av backend-arkitekturen (f.eks. monolitt vs mikrotjenester)
 
