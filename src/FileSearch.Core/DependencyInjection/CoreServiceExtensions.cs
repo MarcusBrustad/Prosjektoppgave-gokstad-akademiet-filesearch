@@ -34,10 +34,10 @@ public static class CoreServiceExtensions
             services.AddScoped<IFilesearchService, FilesearchService>();
             services.AddScoped<IFileProcessingService, FileProcessingService>();
             services.AddScoped<IDeleteFileService, DeleteFileService>();
-            services.AddScoped<IIndexingService, IndexingService>();
-            services.AddScoped<IDeletionService, DeletionService>();
+            services.AddScoped<IIndexingWorkerService, IndexingWorkerService>();
+            services.AddScoped<IDeletionWorkerService, DeletionWorkerService>();
             services.AddScoped<IIndexingOptionsRepository, IndexingOptionsRepository>();
-            services.AddScoped<IReconciliationService, ReconciliationService>();
+            services.AddScoped<IReconciliationWorkerService, ReconciliationWorkerService>();
             
             return services;
         }

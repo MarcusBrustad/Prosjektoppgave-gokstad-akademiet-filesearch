@@ -9,19 +9,6 @@ namespace FileSearch.Core.Repository;
 public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearchFileRepository
 {
     private const string AttachmentPipeline = "attachment_pipeline";
-    
-    // public async Task<FileDocument> IndexFileAsync(FileDocument document)
-    // {
-    //     var response = await es.IndexAsync(document, i =>
-    //     {
-    //         i.Id(document.Id);
-    //         if (document.Data is not null)
-    //             i.Pipeline(AttachmentPipeline);
-    //     });
-    //     return response.IsValidResponse
-    //         ? document
-    //         : throw new Exception("Could not index file");
-    // }
 
     public async Task<FileDocument> IndexFileAsync(FileDocument document)
     {
@@ -154,6 +141,8 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             )
             .Refresh()
         );
+        if (!response.IsValidResponse)
+            throw new Exception($"Delete failed: {response.DebugInformation}");
     }
 
     public async Task DeleteManyAsync(IEnumerable<string> ids)

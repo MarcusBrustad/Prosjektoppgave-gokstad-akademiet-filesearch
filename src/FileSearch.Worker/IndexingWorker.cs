@@ -14,7 +14,7 @@ public class IndexingWorker(
             logger.LogInformation("IndexingWorker running at: {time}", DateTimeOffset.Now);
             using var scope = scopeFactory.CreateScope();
             var optionsRepo = scope.ServiceProvider.GetRequiredService<IIndexingOptionsRepository>();
-            var indexingService = scope.ServiceProvider.GetRequiredService<IIndexingService>();
+            var indexingService = scope.ServiceProvider.GetRequiredService<IIndexingWorkerService>();
             var options = await optionsRepo.GetLatestAsync();
             
 

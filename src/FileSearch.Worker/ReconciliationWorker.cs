@@ -14,7 +14,7 @@ public class ReconciliationWorker(ILogger<ReconciliationWorker> logger,
 			
 			using var scope = scopeFactory.CreateScope();
 			var optionsRepo = scope.ServiceProvider.GetRequiredService<IIndexingOptionsRepository>();
-			var reconService = scope.ServiceProvider.GetRequiredService<IReconciliationService>();
+			var reconService = scope.ServiceProvider.GetRequiredService<IReconciliationWorkerService>();
 			var options = await optionsRepo.GetLatestAsync();
 
 			if (options is null)
