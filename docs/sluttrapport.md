@@ -115,6 +115,8 @@ Vi testet systemet ved å kjøre hele stacken lokalt, velge reelle mapper med fo
 
 Vi hadde en egen branch, `ChangesWhileTesting`, som ble brukt til å implementere endringer som ble gjort under testing slik at vi hadde en dedikert branch til hva vi fant ut gjennom testing at vi trengte å endre for at det skulle fungere som forventet.
 
+Vi har ikke dokumentert resultatene fra testene underveis, som vi burde ha gjort, men har vært flinke på å bruke ChangesWhileTesting branchen for å implementere endringer basert på resultatene fra testene som nødvendig.
+
 ### Samarbeidsverktøy og kommunikasjonsplattformer brukt i prosjektet
 
 - **Microsoft Teams** — korte meldinger og prosjektrelatert kommunikasjon i en privat kanal
