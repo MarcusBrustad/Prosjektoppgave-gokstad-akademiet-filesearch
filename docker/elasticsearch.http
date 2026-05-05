@@ -77,7 +77,7 @@ Content-Type: application/json
 ### 9. Bulk indexering
 POST http://localhost:9200/filer/_bulk
 Content-Type: application/json
-
+{
 { "index": {} }
 { "filnavn": "api-design.md", "innhold": "Dette dokumentet beskriver API-design for REST tjenesten. Inkluderer endepunkter og autentisering.", "sti": "/docs/api-design.md" }\n
 { "index": {} }
@@ -85,6 +85,42 @@ Content-Type: application/json
 { "index": {} }
 { "filnavn": "elasticsearch-setup.md", "innhold": "Oppsett av Elasticsearch og Kibana med Docker Compose. Indexering og søk.", "sti": "/docs/elasticsearch-setup.md" }\n
 { "index": {} }
-{ "filnavn": "auth.md", "innhold": "Autentisering med Basic Auth og JWT tokens. Sikkerhet og tilgangskontroll.", "sti": "/docs/auth.md" }\n
+{ "filnavn": "auth.md", "innhold": "Autentisering med Basic Auth og JWT tokens. Sikkerhet og tilgangskontroll.", "sti": "/docs/auth.md" }
+}
 
+### test
+GET http://localhost:9200/filsok/_search
+Content-Type: application/json
+
+{
+  "query": { "match_all": {} }
+}
+
+
+
+
+### testing igjen
+GET http://localhost:9200/filsok/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "match": {
+      "paths": "ApiKey_Attribute_AuthFilter.pdf"
+    }
+  }
+}
+
+
+### deletecheck
+GET http://localhost:9200/filsok/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "term": {
+      "_id": "580256df-8b64-415d-a65f-b282417e36cc"
+    }
+  }
+}
 #end
