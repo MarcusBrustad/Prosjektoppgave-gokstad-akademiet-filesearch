@@ -136,7 +136,7 @@ Blazor WASM-frontenden kommuniserer med API-et via HTTP/JSON. Result-patternset 
 
 ### Autentisering og autorisasjon (OAuth, JWT, API keys, rollebasert tilgang)
 
-API-et er beskyttet med **HTTP Basic Authentication** via en egendefinert `BasicAuthHandler` som arver fra `AuthenticationHandler<T>`. Handleren dekoder `Authorization: Basic <base64>`-headeren, validerer brukernavn og passord mot brukertjenesten, og oppretter en `ClaimsPrincipal` som resten av systemet kan bruke.
+Vi endte opp med å ikke bruke noe autentisering, fordi vi så langt ikke har noe bruk for det enn så lenge. Vi har hatt en plan om å ha med brukere med innlogging, men så langt har vi ikk utviklet systemet rundt det, så det har ikke vært nødvendig med noe sånt. For å kunne lagre indeksingoppsettet sitt kunne det vært fint med en innlogging, men inntil videre har vi utviklet kjernen av systemet uten behov for sånt, og har egentlig tenkt at siden vi bygger et kjernesystem som det er mulig å ta i mer generell bruk, så blir det opp til hva enn man kobler dette søkesystemet til å ha egen autentisering.
 
 ### Infrastruktur og distribusjon (Docker, Kubernetes, serverless, cloud-plattformer som AWS, Azure, eller GCP):
 
@@ -206,6 +206,7 @@ En annen utfordring var at prosjektets omfang endret seg underveis: vi startet m
 - **Hendelsesdrevet sletting** — bruk en felles `Channel` eller meldingskø mellom API og worker for å lette på direktekoblingen mot databasen
 - **Desktop applikasjon** — refaktorisere sånn at det blir mulig å få direkte tilgang til filsystemet, lett med Blazor MAUI
 - **Search Options** — ha mulighet til å velge mellom nøyaktig og raskt søk, fuzzy search, ngram config
+- **Extension søk** — mulighet til å søke blant filer av en spesifikk file extension
 
 ### Lærdommer og erfaringer som kan brukes i fremtidige backend-prosjekter:
 
