@@ -13,6 +13,8 @@ public class FileDocument
     
     [JsonPropertyName("data"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Data { get; set; }
+    
+    [JsonPropertyName("uploaded_at"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly UploadedAt { get; set; } 
     
     [JsonConstructor]

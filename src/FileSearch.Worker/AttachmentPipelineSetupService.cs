@@ -77,7 +77,7 @@ public class AttachmentPipelineSetupService(
                   "language":     { "type": "keyword" }
                 }
               },
-              "lastet_opp":   { "type": "date" }
+              "uploaded_at":   { "type": "date" }
             }
           }
         }

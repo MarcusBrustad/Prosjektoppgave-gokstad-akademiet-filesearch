@@ -31,11 +31,11 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     public async Task<FileDocument?> GetByIdAsync(string id)
     {
         var response = await es.GetAsync<FileDocument>(id);
-        return response.Found 
-            ?  response.Source! 
+        return response.Found
+            ? response.Source!
             : null;
     }
-    
+
     public async Task<List<FileSearchResult>> SearchAsync(string keyword)
     {
         bool multiple = !string.IsNullOrWhiteSpace(keyword) && keyword.Any(char.IsWhiteSpace);
@@ -62,18 +62,19 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
                 )
             )
         );
-        
+
         if (!response.IsValidResponse)
             throw new Exception($"Search failed: {response.DebugInformation}");
-        
+
         var maxScore = response.MaxScore ?? 0;
         return response.Hits
             .Where(hit => hit.Score > maxScore * 0.6)
-            .Select(hit => {
+            .Select(hit =>
+            {
                 var highlights = hit.Highlight?.Select(kvp =>
                 HighlightEntry.Create(kvp.Key, kvp.Value.ToList())
                 ).ToList() ?? [];
-                
+
                 return FileSearchResult.Create(hit.Source!, highlights, hit.Score);
             }).ToList();
     }
@@ -84,13 +85,13 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             .Query(q => q.MatchAll(new MatchAllQuery()))
             .Size(10_000)
         );
-        
+
         if (!response.IsValidResponse)
             throw new Exception($"Failed to get all documents: {response.DebugInformation}");
-        
+
         return response.Documents.ToList();
     }
-    
+
     public async Task AddPathAsync(string id, string newPath)
     {
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
@@ -101,7 +102,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             )
             .Script(s => s
                 .Source(
-                    "if (!ctx._source.paths.contains(params.newPath)) {ctx._source.paths.Add(params.newPath) }")
+                    "if (!ctx._source.paths.contains(params.newPath)) {ctx._source.paths.add(params.newPath) }")
                 .Params(p => p.Add("newPath", newPath))
             )
             .Refresh()
@@ -126,7 +127,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             )
             .Refresh()
         );
-        
+
         if (!response.IsValidResponse)
             throw new Exception($"Delete failed: {response.DebugInformation}");
     }
@@ -150,7 +151,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         var response = await es.BulkAsync(b => b
             .DeleteMany(ids)
         );
-        
+
         if (!response.IsValidResponse)
             throw new Exception($"Delete failed: {response.DebugInformation}");
     }
