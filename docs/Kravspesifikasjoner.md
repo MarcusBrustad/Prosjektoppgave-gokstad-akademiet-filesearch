@@ -18,7 +18,8 @@ Det skal kun bruke selvvalgte filer / indexeringen til å besvare queries.
 ### 1.2 Avgrensninger
 <!-- Hva er IKKE en del av systemet? -->
 
-Systemet skal ikke være en AI agent. Den skal ikke bruke internett for å finne informasjon basert på spørringer.
+Systemet skal ikke være en AI agent. Den skal ikke bruke internett for å finne informasjon basert på spørringer.  
+Den skal heller ikke være et fillagringssystem.
 
 ### 1.3 Definisjoner og forkortelser
 
@@ -27,7 +28,6 @@ Systemet skal ikke være en AI agent. Den skal ikke bruke internett for å finne
 | ES     | Elastic Search               |
 | WASM   | WebAssembly                  |
 | DB     | Database                     |
-| S3     | Bucket (filplassering i aws) |
 | UI     | User Interface               |
 
 ---
@@ -51,13 +51,12 @@ Indexeringen skal være riktig satt opp, og automatisk når man legger til en fi
 
 **Ønsket features på sluttprodukt:**
 
-* Enkell opplasting av fil / filer eller mapper med filer.
+* Enkell indeksering av utvalgte mapper med filer.
 * Støtte for stort sett alle filer som:
   * .txt
   * .md
   * .pdf
-  * .xaml
-  * .csv
+  * .docx
   * osv.
 * Enkelt kunne søke via:
   * Enkelt søkeord
@@ -110,20 +109,22 @@ Indexeringen skal være riktig satt opp, og automatisk når man legger til en fi
 | --------- | -------------------------------- |
 | Frontend  | Blazor Web Assembly              |
 | Søkemotor | Elastic search via API           |
-| Storage   | S3 (AWS) bucket?                 |
 | Hosting   | AWS, og bruke brustad.me domene? |
 
 ### Støttede filtyper
 
 **Fase 1:**
 
-* [ ] .txt
-* [ ] .md
+* [x] .txt
+* [x] .md
+* [x] .pdf
+* [x] .docx
+* [x] .xlsx
+* [x] .pptx
+* [x] .odt
 
 **Fase 2 (fremtidig):**
 
-* [ ] .pdf
-* [ ] .csv
 * [ ] .xaml
 
 ---
@@ -141,6 +142,7 @@ Indexeringen skal være riktig satt opp, og automatisk når man legger til en fi
 
 ## 7. Endringslogg
 
-| Versjon | Dato       | Endring       | Forfatter |
-| ------- | ---------- | ------------- | --------- |
-| 0.1     | 09.03.2026 | Første utkast | Marcus    |
+| Versjon | Dato       | Endring       | Forfatter   |
+| ------- | ---------- | ------------- | ----------- |
+| 0.1     | 09.03.2026 | Første utkast | Marcus      |
+| 0.2     | 05.05.2026 | Andre utkast  | Benjamin    |
