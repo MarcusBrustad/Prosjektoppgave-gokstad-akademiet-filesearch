@@ -117,7 +117,7 @@ public class HashedContentRepositoryTests
         await _repo.CreateAsync(content);
 
         // Act
-        var result = await _repo.GetHashedContentByHash("abc123");
+        var result = await _repo.GetHashedContentByHashAsync("abc123");
 
         // Assert
         Assert.NotNull(result);
@@ -132,7 +132,7 @@ public class HashedContentRepositoryTests
         // (empty database)
 
         // Act
-        var result = await _repo.GetHashedContentByHash("abc123");
+        var result = await _repo.GetHashedContentByHashAsync("abc123");
 
         // Assert
         Assert.Null(result);
