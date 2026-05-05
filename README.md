@@ -1,33 +1,27 @@
 # FileSearch
 
-Prosjektoppgave for Emne 9 — filindeksering og søk med Elasticsearch og MySQL.
+Course project for Subject 9 — file indexing and search using Elasticsearch and MySQL.
 
 ## Quickstart
 
-### Forutsetninger
+### Prerequisites
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (for å kjøre Worker lokalt)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (to run the Worker locally)
 
 ---
 
-### 1. Konfigurer Worker-passord
-
-Åpne `src/FileSearch.Worker/appsettings.json` og sett passordet i `ConnectionStrings:DefaultConnection`. Standard passord satt i `docker-compose.yml` er `rootpassword`.
-
----
-
-### 2. Start infrastruktur, API og Web
+### 1. Start infrastructure, API and Web
 
 ```bash
-# Med output i terminalen (nyttig første gang for å se at alt starter riktig)
+# With output in the terminal (useful the first time to verify everything starts correctly)
 docker compose up
 
-# Stille bakgrunnsoppstart
+# Silent background start
 docker compose up -d
 ```
 
-Dette starter:
+This starts:
 
 | Service        | URL                     |
 |----------------|-------------------------|
@@ -36,36 +30,46 @@ Dette starter:
 | Elasticsearch  | <http://localhost:9200> |
 | MySQL          | localhost:3306          |
 
-Første oppstart tar litt tid — Elasticsearch-imagen bygges med `ingest-attachment`-pluginen.
+The first startup takes a little while — the Elasticsearch image is built with the `ingest-attachment` plugin.
 
 ---
 
-### 3. Kjør Worker lokalt
+### 2. Run the Worker locally
 
-Worker må kjøres på maskinen der filene du vil indeksere ligger, siden den trenger tilgang til filsystemet.
+The Worker must run on the machine where the files you want to index are located, since it needs direct access to the file system.
 
 ```bash
-# To run in current terminal:
-dotnet run --project src/FileSearch.Worker
+# Run in the current terminal
+dotnet run --project src/FileSearch.Worker --environment Development
 
-# To run worker in its own terminal window:
+# Run the Worker in its own terminal window
 .\start-worker.ps1
 ```
 
 ---
 
-### 4. Indekser filer
+### 3. Index files
 
-Åpne <http://localhost:8081>, velg en mappe via klienten, og søk i indekserte filer.
+Open <http://localhost:8081>, select a folder via the client, and search through indexed files.
 
 ---
 
-## Stopp og rydd opp
+## Stop and clean up
 
 ```bash
-# Stopp containere
+# Stop containers
 docker compose down
 
-# Stopp og slett all data (database + elasticsearch)
+# Stop and delete all data (database + Elasticsearch)
 docker compose down -v
+```
+
+### Stop the Worker
+
+To stop the Worker, close the terminal window it is running in, or use the script below.
+
+> **Warning:** `stop-all-dotnet.ps1` kills **all** running .NET processes on your machine — not just the Worker. Do not run this if you have other .NET applications running that you do not want to stop.
+
+```powershell
+.\stop-all-dotnet.ps1
 ```
