@@ -91,6 +91,8 @@ Vi hadde ikke satt opp formell CI/CD i dette prosjektet. Bygg og testing ble gjo
 
 Vi skrev enhetstester for alle kjerneklasser i `FileSearch.Tests`-prosjektet. Testene dekker alle services og repositories i `FileSearch.Core`: `FilesearchService`, `FileProcessingService`, `IndexingService`, `DeletionService`, `ReconciliationService`, og tilhørende repositories. Vi brukte xUnit som testrammeverk og Moq for mocking av avhengigheter.
 
+Vi hadde en egen branch, ChangesWhileTesting, som ble brukt til å implementere endringer som ble gjort under testing slik at vi hadde en dedikert branch til hva vi fant ut gjennom testing at vi trengte å endre for at det skulle fungere om forventet.
+
 ### Samarbeidsverktøy og kommunikasjonsplattformer brukt i prosjektet:
 
 - **Microsoft Teams** — korte meldinger og prosjektrelatert kommunikasjon i en privat kanal
