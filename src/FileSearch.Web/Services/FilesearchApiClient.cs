@@ -10,7 +10,7 @@ public class FilesearchApiClient(HttpClient client) : IFilesearchApiClient
     {
         try
         {
-            var url = $"/api/file?query={query}";
+            var url = $"/api/file?query={Uri.EscapeDataString(query)}";
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
 
             using var res = await client.SendAsync(request, ct);
