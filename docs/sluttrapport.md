@@ -198,12 +198,14 @@ Den største utfordringen var Elasticsearch sin dokumentasjon — dårlig vedlik
 En annen utfordring var at prosjektets omfang endret seg underveis: vi startet med en S3-basert filopplastningsarkitektur og måtte refaktorere til en lokal filsøkemotor. Dette kostet tid, men resulterte i et enklere og mer fokusert produkt.
 
 ### Anbefalinger for videre utvikling og forbedringer:
-
+ 
 - **Integrasjonstester mot Elasticsearch** — viktig for å verifisere at mapping, analyzers og queries gir forventede resultater
 - **Paginering** — implementer `from`/`size`-paginering i søkeendepunktet og frontend
 - **Fuzzy search** — legg til `fuzziness: "AUTO"` i søkekallet for toleranse mot skrivefeil (fase 2)
 - **Brukerkontoer** — per-bruker indekskonfigurasjoner, favoritter og boosting av egne filer
 - **Hendelsesdrevet sletting** — bruk en felles `Channel` eller meldingskø mellom API og worker for å lette på direktekoblingen mot databasen
+- **Desktop applikasjon** — refaktorisere sånn at det blir mulig å få direkte tilgang til filsystemet, lett med Blazor MAUI
+- **Search Options** — ha mulighet til å velge mellom nøyaktig og raskt søk, fuzzy search, ngram config
 
 ### Lærdommer og erfaringer som kan brukes i fremtidige backend-prosjekter:
 
