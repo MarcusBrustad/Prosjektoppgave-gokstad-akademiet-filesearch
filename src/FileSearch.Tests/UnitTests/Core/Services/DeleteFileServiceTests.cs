@@ -7,7 +7,7 @@ using Moq;
 
 namespace FileSearch.Tests.UnitTests.Core.Services;
 
-public class DeleteFileServiceTest
+public class DeleteFileServiceTests
 {
     private readonly Mock<IHashedContentRepository> _contentRepo = new();
     private readonly Mock<IElasticsearchFileRepository> _esRepo = new();
@@ -15,7 +15,7 @@ public class DeleteFileServiceTest
     private readonly Mock<ILogger<DeleteFileService>> _logger = new();
     private readonly DeleteFileService _sut;
 
-    public DeleteFileServiceTest()
+    public DeleteFileServiceTests()
     {
         _sut = new DeleteFileService(_contentRepo.Object, _pathRepo.Object, _esRepo.Object, _logger.Object);
     }

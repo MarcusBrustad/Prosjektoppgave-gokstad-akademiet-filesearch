@@ -5,12 +5,12 @@ using Moq;
 
 namespace FileSearch.Tests.UnitTests.Core.Services;
 
-public class FilesearchServiceTest
+public class FilesearchServiceTests
 {
     private readonly Mock<IElasticsearchFileRepository> _esRepo = new();
     private readonly FilesearchService _sut;
 
-    public FilesearchServiceTest()
+    public FilesearchServiceTests()
     {
         _sut = new FilesearchService(_esRepo.Object);
     }

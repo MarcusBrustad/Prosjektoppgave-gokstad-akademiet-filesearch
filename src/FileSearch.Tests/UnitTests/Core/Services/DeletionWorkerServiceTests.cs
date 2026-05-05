@@ -2,6 +2,7 @@ using FileSearch.Core.Configuration;
 using FileSearch.Core.Errors;
 using FileSearch.Core.Services;
 using FileSearch.Core.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -11,12 +12,14 @@ public class DeletionWorkerServiceTests : IDisposable
 {
     private readonly Mock<IDeleteFileService> _delFileService = new();
     private readonly Mock<ILogger<DeletionWorkerService>> _logger = new();
+    private readonly Mock<IConfiguration> _configuration = new();
     private readonly DeletionWorkerService _sut;
     private readonly string _tempDir;
 
     public DeletionWorkerServiceTests()
     {
-        _sut = new DeletionWorkerService(_delFileService.Object, _logger.Object);
+        _configuration.Setup(c => c[It.IsAny<string>()]).Returns((string?)null);
+        _sut = new DeletionWorkerService(_delFileService.Object, _logger.Object, _configuration.Object);
         _tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
         Directory.CreateDirectory(_tempDir);
 

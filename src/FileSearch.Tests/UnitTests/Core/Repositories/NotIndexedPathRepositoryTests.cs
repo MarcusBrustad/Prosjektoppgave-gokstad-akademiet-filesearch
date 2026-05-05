@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FileSearch.Tests.UnitTests.Core.Repositories;
 
-public class NotIndexedPathRepositoryTest
+public class NotIndexedPathRepositoryTests
 {
     private readonly NotIndexedPathRepository _repo;
 
-    public NotIndexedPathRepositoryTest()
+    public NotIndexedPathRepositoryTests()
     {
         var options = new DbContextOptionsBuilder<FilesearchDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())

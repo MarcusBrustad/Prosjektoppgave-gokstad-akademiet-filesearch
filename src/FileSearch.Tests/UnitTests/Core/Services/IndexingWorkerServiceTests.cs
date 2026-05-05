@@ -1,9 +1,9 @@
 using FileSearch.Core.Configuration;
 using FileSearch.Core.DTOs;
-using FileSearch.Core.Errors;
 using FileSearch.Core.Models;
 using FileSearch.Core.Services;
 using FileSearch.Core.Services.Interfaces;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -13,12 +13,14 @@ public class IndexingWorkerServiceTests : IDisposable
 {
     private readonly Mock<IFileProcessingService> _processingService = new();
     private readonly Mock<ILogger<IndexingWorkerService>> _logger = new();
+    private readonly Mock<IConfiguration> _configuration = new();
     private readonly IndexingWorkerService _sut;
     private readonly string _tempDir;
 
     public IndexingWorkerServiceTests()
     {
-        _sut = new IndexingWorkerService(_processingService.Object, _logger.Object);
+        _configuration.Setup(c => c[It.IsAny<string>()]).Returns((string?)null);
+        _sut = new IndexingWorkerService(_processingService.Object, _logger.Object, _configuration.Object);
 
         _tempDir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
         Directory.CreateDirectory(_tempDir);
@@ -37,6 +39,7 @@ public class IndexingWorkerServiceTests : IDisposable
     {
         if (Directory.Exists(_tempDir))
             Directory.Delete(_tempDir, recursive: true);
+        GC.SuppressFinalize(this);
     }
 
     private static IndexingOptions CreateOptions(

@@ -1,6 +1,7 @@
 using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;
 
@@ -11,11 +12,13 @@ public class ReconciliationWorkerServiceTests
     private readonly Mock<IHashedContentRepository> _contentRepo = new();
     private readonly Mock<IElasticsearchFileRepository> _esRepo = new();
     private readonly Mock<ILogger<ReconciliationWorkerService>> _logger = new();
+    private readonly Mock<IConfiguration> _configuration = new();
     private readonly ReconciliationWorkerService _sut;
 
     public ReconciliationWorkerServiceTests()
     {
-        _sut = new ReconciliationWorkerService(_contentRepo.Object, _esRepo.Object, _logger.Object);
+        _configuration.Setup(c => c[It.IsAny<string>()]).Returns((string?)null);
+        _sut = new ReconciliationWorkerService(_contentRepo.Object, _esRepo.Object, _logger.Object, _configuration.Object);
     }
 
     private static HashedContent CreateContent() => HashedContent.Create("hash-" + Guid.NewGuid());

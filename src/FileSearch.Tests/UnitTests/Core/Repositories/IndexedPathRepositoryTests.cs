@@ -5,12 +5,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FileSearch.Tests.UnitTests.Core.Repositories;
 
-public class IndexedPathRepositoryTest
+public class IndexedPathRepositoryTests
 {
     private readonly IndexedPathRepository _repo;
     private readonly HashedContentRepository _hashedContentRepository;
 
-    public IndexedPathRepositoryTest()
+    public IndexedPathRepositoryTests()
     {
         var options = new DbContextOptionsBuilder<FilesearchDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())

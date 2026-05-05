@@ -8,7 +8,7 @@ using Moq;
 
 namespace FileSearch.Tests.UnitTests.Core.Services;
 
-public class FileProcessingServiceTest : IDisposable
+public class FileProcessingServiceTests : IDisposable
 {
     private readonly Mock<IHashedContentRepository> _contentRepo = new();
     private readonly Mock<IElasticsearchFileRepository> _esRepo = new();
@@ -21,7 +21,7 @@ public class FileProcessingServiceTest : IDisposable
     private readonly string _tempFilePath;
     private const string FileContent = "test file content";
 
-    public FileProcessingServiceTest()
+    public FileProcessingServiceTests()
     {
         _sut = new FileProcessingService(
             _contentRepo.Object,
