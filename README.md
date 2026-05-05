@@ -19,12 +19,15 @@ docker compose up
 
 # Silent background start
 docker compose up -d
+
+# For first time setup you can also the following command to build the projects
+docker compose up -d --build
 ```
 
 This starts:
 
 | Service        | URL                     |
-|----------------|-------------------------|
+| -------------- | ----------------------- |
 | Web (frontend) | <http://localhost:8081> |
 | API            | <http://localhost:8080> |
 | Elasticsearch  | <http://localhost:9200> |
