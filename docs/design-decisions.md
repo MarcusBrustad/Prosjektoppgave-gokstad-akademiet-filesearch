@@ -17,9 +17,10 @@
     - Legge til FilePath istedenfor tittel, endre logikk til å matche
     - Re-indekserings-logikk
     - Two-step sjekk før hashing for å unngå å lese mer enn nødvendig
+- Under søk, hvis hele ordet finnes i et dokument, marker dette ordet der det dukker opp i highlighten
 
 ## Nice to haves
 
 - Legge S3, database og annet som ikke er direkte med på selve kjernen som .dll sånn at de lett kan byttes ut i konfigurasjon
-- Under søk, hvis hele ordet finnes i et dokument, marker dette ordet der det dukker opp i highlighten
 - Refaktorisere til en desktop applikasjon gjennom Blazor MAUI
+- Kunne søke på spesifikk filtype, eller sette preferanse for filtype sånn at den prioriteres
