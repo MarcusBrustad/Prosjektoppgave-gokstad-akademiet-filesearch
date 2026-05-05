@@ -23,7 +23,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         {
             var debugInfo = response.DebugInformation;
             var serverError = response.ElasticsearchServerError?.ToString() ?? "ingen server error";
-            throw new Exception($"Could not index file. Server error: {serverError} | Debug: {debugInfo}");
+            throw new InvalidOperationException($"Could not index file. Server error: {serverError} | Debug: {debugInfo}");
         }
 
         return document;
@@ -64,7 +64,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         );
 
         if (!response.IsValidResponse)
-            throw new Exception($"Search failed: {response.DebugInformation}");
+            throw new InvalidOperationException($"Search failed: {response.DebugInformation}");
 
         var maxScore = response.MaxScore ?? 0;
         return response.Hits
@@ -87,7 +87,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         );
 
         if (!response.IsValidResponse)
-            throw new Exception($"Failed to get all documents: {response.DebugInformation}");
+            throw new InvalidOperationException($"Failed to get all documents: {response.DebugInformation}");
 
         return response.Documents.ToList();
     }
@@ -109,7 +109,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         );
 
         if (!response.IsValidResponse)
-            throw new Exception($"Update failed: {response.DebugInformation}");
+            throw new InvalidOperationException($"Update failed: {response.DebugInformation}");
     }
 
     public async Task DeletePathAsync(string id, string path)
@@ -129,7 +129,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         );
 
         if (!response.IsValidResponse)
-            throw new Exception($"Delete failed: {response.DebugInformation}");
+            throw new InvalidOperationException($"Delete failed: {response.DebugInformation}");
     }
 
     public async Task DeleteFileAsync(string id)
@@ -143,7 +143,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             .Refresh()
         );
         if (!response.IsValidResponse)
-            throw new Exception($"Delete failed: {response.DebugInformation}");
+            throw new InvalidOperationException($"Delete failed: {response.DebugInformation}");
     }
 
     public async Task DeleteManyAsync(IEnumerable<string> ids)
@@ -153,6 +153,6 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         );
 
         if (!response.IsValidResponse)
-            throw new Exception($"Delete failed: {response.DebugInformation}");
+            throw new InvalidOperationException($"Delete failed: {response.DebugInformation}");
     }
 }

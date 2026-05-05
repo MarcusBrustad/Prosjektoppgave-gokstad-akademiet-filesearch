@@ -33,15 +33,15 @@ public class AttachmentPipelineSetupService(
                   "tokenizer": "content_tokenizer",
                   "filter": ["lowercase"]
                 },
-                "tittel_analyzer": {
+                "title_analyzer": {
                   "type": "custom",
-                  "tokenizer": "tittel_tokenizer",
+                  "tokenizer": "title_tokenizer",
                   "filter": ["lowercase"]
                 }
               },
               "tokenizer": {
                 "content_tokenizer": { "type": "ngram", "min_gram": 3, "max_gram": 3 },
-                "tittel_tokenizer":  { "type": "ngram", "min_gram": 3, "max_gram": 4 }
+                "title_tokenizer":  { "type": "ngram", "min_gram": 3, "max_gram": 4 }
               }
             }
           },
@@ -49,7 +49,7 @@ public class AttachmentPipelineSetupService(
             "properties": {
               "paths":   { 
                 "type": "text", 
-                "analyzer": "tittel_analyzer"
+                "analyzer": "title_analyzer"
               },
               "content": { 
                 "type": "text", 

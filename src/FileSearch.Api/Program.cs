@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddSerilog();
 builder.Services.AddCoreServices(builder.Configuration);
 builder.Services.AddElasticsearch(builder.Configuration);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
