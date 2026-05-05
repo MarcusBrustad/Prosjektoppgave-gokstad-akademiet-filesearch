@@ -186,6 +186,9 @@ Forbedringsforslag:
 - Brukerkontoer med per-bruker indekskonfigurasjoner og boosting av egne filer
 - Paginering av søkeresultater i frontend
 - Fuzzy search for toleranse mot skrivefeil
+- Refaktorisere til desktop applikasjon
+- Legge til mulighet for konfigurering av typer søk
+- Kunne søke på filer av en spesifikk filtype
 
 ## Konklusjon og videre arbeid
 
