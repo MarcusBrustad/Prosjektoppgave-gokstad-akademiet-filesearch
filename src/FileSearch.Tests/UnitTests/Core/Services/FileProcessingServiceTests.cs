@@ -35,7 +35,7 @@ public class FileProcessingServiceTests : IDisposable
         _tempFilePath = Path.Combine(_tempDir, "testfile.txt");
         File.WriteAllText(_tempFilePath, FileContent);
 
-        _notIndexedRepo.Setup(r => r.GetByPath(It.IsAny<string>())).ReturnsAsync((NotIndexedPath?)null);
+        _notIndexedRepo.Setup(r => r.GetByPathAsync(It.IsAny<string>())).ReturnsAsync((NotIndexedPath?)null);
         _notIndexedRepo.Setup(r => r.CreateAsync(It.IsAny<NotIndexedPath>()))
             .ReturnsAsync((NotIndexedPath n) => n);
     }
@@ -104,7 +104,7 @@ public class FileProcessingServiceTests : IDisposable
         var document = FileDocument.Create([_tempFilePath], FileContent, content.Id.ToString());
 
         _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
-        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHashAsync(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
         _contentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>())).ReturnsAsync(content);
         _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
         _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>())).ReturnsAsync(document);
@@ -129,7 +129,7 @@ public class FileProcessingServiceTests : IDisposable
         var indexedPath = CreateIndexedPath(content.Id);
 
         _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
-        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHashAsync(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
         _contentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>())).ReturnsAsync(content);
         _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
         _esRepo.Setup(r => r.IndexFileAsync(It.IsAny<FileDocument>())).ThrowsAsync(new Exception("ES down"));
@@ -153,7 +153,7 @@ public class FileProcessingServiceTests : IDisposable
         var fileData = CreateFileData();
 
         _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
-        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
+        _contentRepo.Setup(r => r.GetHashedContentByHashAsync(It.IsAny<string>())).ReturnsAsync((HashedContent?)null);
         _contentRepo.Setup(r => r.CreateAsync(It.IsAny<HashedContent>())).ThrowsAsync(new Exception("DB error"));
 
         // Act
@@ -176,7 +176,7 @@ public class FileProcessingServiceTests : IDisposable
         var otherPath = CreateIndexedPath(content.Id, "C:/other/file.txt");
 
         _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
-        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync(content);
+        _contentRepo.Setup(r => r.GetHashedContentByHashAsync(It.IsAny<string>())).ReturnsAsync(content);
         _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([otherPath]);
         _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
         _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
@@ -199,7 +199,7 @@ public class FileProcessingServiceTests : IDisposable
         var existingPath = CreateIndexedPath(content.Id, _tempFilePath);
 
         _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
-        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync(content);
+        _contentRepo.Setup(r => r.GetHashedContentByHashAsync(It.IsAny<string>())).ReturnsAsync(content);
         _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([existingPath]);
 
         // Act
@@ -220,7 +220,7 @@ public class FileProcessingServiceTests : IDisposable
         var otherPath = CreateIndexedPath(content.Id, "C:/other/file.txt");
 
         _pathRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((IndexedPath?)null);
-        _contentRepo.Setup(r => r.GetHashedContentByHash(It.IsAny<string>())).ReturnsAsync(content);
+        _contentRepo.Setup(r => r.GetHashedContentByHashAsync(It.IsAny<string>())).ReturnsAsync(content);
         _pathRepo.Setup(r => r.GetPathsLinkedToContentAsync(content.Id)).ReturnsAsync([otherPath]);
         _pathRepo.Setup(r => r.CreateAsync(It.IsAny<IndexedPath>())).ReturnsAsync(indexedPath);
         _esRepo.Setup(r => r.AddPathAsync(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception("ES down"));
@@ -243,7 +243,7 @@ public class FileProcessingServiceTests : IDisposable
     {
         // Arrange
         var expected = NotIndexedPath.Create(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
-        _notIndexedRepo.Setup(r => r.GetByPath(_tempFilePath)).ReturnsAsync((NotIndexedPath?)null);
+        _notIndexedRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync((NotIndexedPath?)null);
         _notIndexedRepo.Setup(r => r.CreateAsync(It.IsAny<NotIndexedPath>())).ReturnsAsync(expected);
 
         // Act
@@ -259,7 +259,7 @@ public class FileProcessingServiceTests : IDisposable
     {
         // Arrange
         var existing = NotIndexedPath.Create(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
-        _notIndexedRepo.Setup(r => r.GetByPath(_tempFilePath)).ReturnsAsync(existing);
+        _notIndexedRepo.Setup(r => r.GetByPathAsync(_tempFilePath)).ReturnsAsync(existing);
 
         // Act
         var result = await _sut.FileNotIndexedAsync(_tempFilePath, NotIndexedPathType.File, FailureReason.IndexFailed);

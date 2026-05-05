@@ -4,8 +4,8 @@ namespace FileSearch.Core.Repository.Interfaces;
 
 public interface INotIndexedPathRepository : IBaseRepository<NotIndexedPath>
 {
-    public Task<NotIndexedPath?> GetByPath(string filePath);
-    public Task<List<NotIndexedPath>> GetByPaths(IEnumerable<string> filePaths);
-    public Task<List<NotIndexedPath>> GetAllByType(NotIndexedPathType type);
+    public Task<NotIndexedPath?> GetByPathAsync(string filePath);
+    public Task<List<NotIndexedPath>> GetByPathsAsync(IEnumerable<string> filePaths);
+    public Task<List<NotIndexedPath>> GetAllByTypeAsync(NotIndexedPathType type);
     
 }

@@ -2,7 +2,7 @@
 
 namespace FileSearch.Core.Models;
 
-public class IndexingOptionsEntity
+public class IndexingOptionsEntity : IEntity
 {
 	public Guid Id { get; set; }
 	public string RootDirectory { get; set; } = string.Empty;

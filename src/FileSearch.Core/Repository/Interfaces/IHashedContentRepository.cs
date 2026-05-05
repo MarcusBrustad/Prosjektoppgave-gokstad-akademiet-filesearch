@@ -4,5 +4,5 @@ namespace FileSearch.Core.Repository.Interfaces;
 
 public interface IHashedContentRepository : IBaseRepository<HashedContent>
 {
-    Task<HashedContent?> GetHashedContentByHash(string hash);
+    Task<HashedContent?> GetHashedContentByHashAsync(string hash);
 }

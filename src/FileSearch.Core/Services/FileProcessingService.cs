@@ -174,7 +174,7 @@ public class FileProcessingService(
     {
         if (context.IndexedPath is null)
         {
-            context.HashedContent = await hashedContentRepository.GetHashedContentByHash(context.ContentHash!);
+            context.HashedContent = await hashedContentRepository.GetHashedContentByHashAsync(context.ContentHash!);
             return;
         }
         context.HashedContent = await hashedContentRepository.GetByIdAsync(context.IndexedPath!.HashedContentId);
@@ -205,7 +205,7 @@ public class FileProcessingService(
     {
         try
         {
-            var document = BuildDocumentAsync(context);
+            var document = BuildDocument(context);
             context.Document = await esRepository.IndexFileAsync(document);
         }
         catch (Exception ex)
@@ -289,7 +289,7 @@ public class FileProcessingService(
     {
         try
         {
-            var existing = await notIndexedPathRepository.GetByPath(filePath);
+            var existing = await notIndexedPathRepository.GetByPathAsync(filePath);
             if (existing is not null)
                 return existing;
             
@@ -303,7 +303,7 @@ public class FileProcessingService(
         }
     }
     
-    private FileDocument BuildDocumentAsync(FileProcessingContext context)
+    private FileDocument BuildDocument(FileProcessingContext context)
     {
         var id = context.HashedContent!.Id.ToString();
         var path = context.FileData.FilePath;

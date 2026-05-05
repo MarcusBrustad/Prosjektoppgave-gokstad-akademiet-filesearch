@@ -8,17 +8,17 @@ namespace FileSearch.Core.Repository;
 public class NotIndexedPathRepository(FilesearchDbContext dbContext)
     : BaseRepository<NotIndexedPath>(dbContext), INotIndexedPathRepository
 {
-    public async Task<NotIndexedPath?> GetByPath(string filePath)
+    public async Task<NotIndexedPath?> GetByPathAsync(string filePath)
     {
         return await DbContext.NotIndexedPaths.FirstOrDefaultAsync(p => p.FilePath == filePath);
     }
 
-    public async Task<List<NotIndexedPath>> GetByPaths(IEnumerable<string> filePaths)
+    public async Task<List<NotIndexedPath>> GetByPathsAsync(IEnumerable<string> filePaths)
     {
         return await DbContext.NotIndexedPaths.Where(p => filePaths.Contains(p.FilePath)).ToListAsync();
     }
 
-    public async Task<List<NotIndexedPath>> GetAllByType(NotIndexedPathType type)
+    public async Task<List<NotIndexedPath>> GetAllByTypeAsync(NotIndexedPathType type)
     {
         return await DbContext.NotIndexedPaths.Where(p => p.Type == type).ToListAsync();
     }

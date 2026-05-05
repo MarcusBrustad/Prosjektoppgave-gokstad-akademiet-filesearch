@@ -42,7 +42,7 @@ public class NotIndexedPathRepositoryTests
         await _repo.CreateAsync(path);
 
         // Act
-        var result = await _repo.GetByPath("C:/files/test.txt");
+        var result = await _repo.GetByPathAsync("C:/files/test.txt");
 
         // Assert
         Assert.NotNull(result);
@@ -58,7 +58,7 @@ public class NotIndexedPathRepositoryTests
         // (empty database)
 
         // Act
-        var result = await _repo.GetByPath("C:/files/nonexistent.txt");
+        var result = await _repo.GetByPathAsync("C:/files/nonexistent.txt");
 
         // Assert
         Assert.Null(result);
@@ -77,7 +77,7 @@ public class NotIndexedPathRepositoryTests
         await _repo.CreateAsync(path3);
 
         // Act
-        var result = await _repo.GetByPaths(["C:/files/file1.txt", "C:/files/file3.txt"]);
+        var result = await _repo.GetByPathsAsync(["C:/files/file1.txt", "C:/files/file3.txt"]);
 
         // Assert
         Assert.NotNull(result);
@@ -95,7 +95,7 @@ public class NotIndexedPathRepositoryTests
         await _repo.CreateAsync(path);
 
         // Act
-        var result = await _repo.GetByPaths(["C:/files/other.txt"]);
+        var result = await _repo.GetByPathsAsync(["C:/files/other.txt"]);
 
         // Assert
         Assert.NotNull(result);
@@ -115,7 +115,7 @@ public class NotIndexedPathRepositoryTests
         await _repo.CreateAsync(dir);
 
         // Act
-        var result = await _repo.GetAllByType(NotIndexedPathType.File);
+        var result = await _repo.GetAllByTypeAsync(NotIndexedPathType.File);
 
         // Assert
         Assert.NotNull(result);
@@ -136,7 +136,7 @@ public class NotIndexedPathRepositoryTests
         await _repo.CreateAsync(dir2);
 
         // Act
-        var result = await _repo.GetAllByType(NotIndexedPathType.Directory);
+        var result = await _repo.GetAllByTypeAsync(NotIndexedPathType.Directory);
 
         // Assert
         Assert.NotNull(result);
@@ -153,7 +153,7 @@ public class NotIndexedPathRepositoryTests
         await _repo.CreateAsync(file);
 
         // Act
-        var result = await _repo.GetAllByType(NotIndexedPathType.Directory);
+        var result = await _repo.GetAllByTypeAsync(NotIndexedPathType.Directory);
 
         // Assert
         Assert.NotNull(result);
