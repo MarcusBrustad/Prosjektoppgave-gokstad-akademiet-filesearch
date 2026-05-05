@@ -13,7 +13,7 @@ public class DeletionWorker(ILogger<DeletionWorker> logger,
             logger.LogInformation("DeletionWorker running at: {time}", DateTimeOffset.Now);
             using var scope = scopeFactory.CreateScope();
             var optionsRepo = scope.ServiceProvider.GetRequiredService<IIndexingOptionsRepository>();
-            var deletionService = scope.ServiceProvider.GetRequiredService<IDeletionService>();
+            var deletionService = scope.ServiceProvider.GetRequiredService<IDeletionWorkerService>();
             var options = await optionsRepo.GetLatestAsync();
 
             if (options is null)
@@ -23,22 +23,14 @@ public class DeletionWorker(ILogger<DeletionWorker> logger,
                 continue;
             }
 
-            var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            var watcherTask = deletionService.StartWatchingAsync(options, cts.Token);
-            var timerTask = Task.Delay(TimeSpan.FromMinutes(1), ct);
-            await Task.WhenAny(watcherTask, 
-                timerTask);
-            
-            cts.Cancel();
             try
             {
-                await watcherTask;
+                await deletionService.StartWatchingAsync(options, ct);
             }
             catch (OperationCanceledException)
             {
-                
+
             }
-            cts.Dispose();
         }   
     }
     
