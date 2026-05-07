@@ -59,7 +59,7 @@ public partial class DeletionWorkerService(
             return path;
         return Path.TrimEndingDirectorySeparator(path) + Path.DirectorySeparatorChar;
     }
-
-    [LoggerMessage(LogLevel.Information, "Deleted from index: {FilePath}")]
+    
+    [LoggerMessage(LogLevel.Information, "Deletion processed for: {FilePath}")]
     static partial void LogDeletedFromIndexFilepath(ILogger<DeletionWorkerService> logger, string FilePath);
 }

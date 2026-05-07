@@ -8,7 +8,7 @@ namespace FileSearch.Web.Pages;
 
 public partial class Filesearch : ComponentBase
 {
-    [Inject] private IJSRuntime JSRuntime { get; set; }
+    [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
         
     [Inject] private IFilesearchApiClient ApiClient { get; set; } = default!;
 
@@ -32,7 +32,7 @@ public partial class Filesearch : ComponentBase
     {
         if (string.IsNullOrEmpty(path)) return;
 
-        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", path);
+        await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", path);
         
         _lastCopiedPath = path;
         StateHasChanged(); // Viser "Kopiert!" umiddelbart

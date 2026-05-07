@@ -14,7 +14,6 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     {
         var response = await es.IndexAsync(document, i =>
         {
-            i.Id(document.Id);
             if (document.Data is not null)
                 i.Pipeline(AttachmentPipeline);
         });
@@ -31,9 +30,11 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     public async Task<FileDocument?> GetByIdAsync(string id)
     {
         var response = await es.GetAsync<FileDocument>(id);
-        return response.Found
-            ? response.Source!
-            : null;
+        if (!response.Found) return null;
+
+        var doc = response.Source!;
+        doc.Id = response.Id;
+        return doc;
     }
 
     public async Task<List<FileSearchResult>> SearchAsync(string keyword)
@@ -71,11 +72,14 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
             .Where(hit => hit.Score > maxScore * 0.6)
             .Select(hit =>
             {
+                var doc = hit.Source!;
+                doc.Id = hit.Id!;
+                
                 var highlights = hit.Highlight?.Select(kvp =>
                 HighlightEntry.Create(kvp.Key, kvp.Value.ToList())
                 ).ToList() ?? [];
 
-                return FileSearchResult.Create(hit.Source!, highlights, hit.Score);
+                return FileSearchResult.Create(doc, highlights, hit.Score);
             }).ToList();
     }
 
@@ -89,16 +93,22 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
         if (!response.IsValidResponse)
             throw new InvalidOperationException($"Failed to get all documents: {response.DebugInformation}");
 
-        return response.Documents.ToList();
+        return response.Hits
+            .Select(hit =>
+            {
+                var doc = hit.Source!;
+                doc.Id = hit.Id!;
+                return doc;
+            })
+            .ToList();
     }
 
     public async Task AddPathAsync(string id, string newPath)
     {
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
-                .Term(t => t
-                    .Field(f => f.Id)
-                    .Value(id))
+                    .Ids(i => i.Values(new Ids(id))
+                    )
             )
             .Script(s => s
                 .Source(
@@ -116,9 +126,7 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     {
         var response = await es.UpdateByQueryAsync<FileDocument>(u => u
             .Query(q => q
-                .Term(t => t
-                    .Field(f => f.Id)
-                    .Value(id))
+                    .Ids(i => i.Values(new Ids(id)))
             )
             .Script(s => s
                 .Source(
@@ -136,9 +144,8 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
     {
         var response = await es.DeleteByQueryAsync<FileDocument>(d => d
             .Query(q => q
-                .Term(t => t
-                    .Field(f => f.Id)
-                    .Value(id))
+                    .Ids(i => i.Values(new Ids(id)))
+                
             )
             .Refresh()
         );
