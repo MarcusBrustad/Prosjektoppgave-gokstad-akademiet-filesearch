@@ -4,9 +4,11 @@ namespace FileSearch.Core.Models;
 
 public class FileDocument
 {
-    
+    [JsonIgnore]
     public string Id { get; set; } 
-    [JsonPropertyName("paths")] public List<string> FilePaths { get; set; } 
+    
+    [JsonPropertyName("paths")] 
+    public List<string> FilePaths { get; set; } 
     
     [JsonPropertyName("content"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Content { get; set; }
