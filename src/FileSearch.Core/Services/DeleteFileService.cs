@@ -17,21 +17,36 @@ public class DeleteFileService(
         try
         {
             var pathsToDelete = (await indexedPathRepo.GetByBasePathAsync(path)).ToList();
-
-            var anyFailed = false;
+            
+            if (pathsToDelete.Count == 0)
+            {
+                logger.LogInformation("No indexed paths matched {Path}, nothing to delete", path);
+                return Result.Success();
+            }
+            
+            var failedCount = 0;
             foreach (var indexedPath in pathsToDelete)
             {
                 var result = await DeleteIndexedPathAsync(indexedPath);
                 if (!result.IsSuccess)
                 {
-                    anyFailed = true;
-                    logger.LogWarning("Failed to delete path {Path}: {Error}", indexedPath.FilePath, result.Error);
+                    failedCount++;
+                    logger.LogWarning("Failed to delete path {Path}: {Error}", 
+                        indexedPath.FilePath, result.Error);
                 }
             }
+            
+            if (failedCount > 0)
+            {
+                logger.LogWarning(
+                    "Partial failure deleting {Path}: {Failed}/{Total} paths failed", 
+                    path, failedCount, pathsToDelete.Count);
+            }
 
-            // Single-file deletion: propagate failure so the caller knows it didn't work.
-            // Directory deletion: best-effort — partial failures are already logged as warnings.
-            return anyFailed && pathsToDelete.Count == 1 ? AppErrors.FileDeletionFailed : Result.Success();
+            
+            return failedCount > 0 && pathsToDelete.Count == 1
+                ? AppErrors.FileDeletionFailed
+                : Result.Success();
         }
         catch (Exception ex)
         {
@@ -49,9 +64,9 @@ public class DeleteFileService(
         var linkedPaths = (await indexedPathRepo.GetPathsLinkedToContentAsync(content.Id)).ToList().Count;
         if (linkedPaths == 0)
         {
-            logger.LogWarning("Content {Id} has no linked paths, cleaning up orphan", content.Id);
-            await hashedContentRepo.DeleteAsync(content);
-            return Result.Success();
+            logger.LogError("Inconsistent state: path {PathId} exists but content {ContentId} has no linked paths",
+                path.Id, content.Id);
+            return AppErrors.FileDeletionFailed;
         }
 
         if (linkedPaths == 1)
@@ -65,6 +80,9 @@ public class DeleteFileService(
                 {
                     await indexedPathRepo.DeleteAsync(path);
                     await hashedContentRepo.DeleteAsync(content);
+                    
+                    logger.LogInformation("Deleted entire document {ContentId} (last path: {Path})", 
+                        content.Id, path.FilePath);
                     return Result.Success();
                 }
                 catch (Exception ex)
@@ -76,12 +94,15 @@ public class DeleteFileService(
             }
 
             logger.LogError("DB delete failed after es delete for {Path}, " +
-                            "data may be inconsistent. Exeptions: {Exceptions}", path.FilePath, exceptions);
+                            "data may be inconsistent. Exceptions: {Exceptions}", path.FilePath, exceptions);
             return AppErrors.FileDeletionFailed;
         }
 
         await esRepo.DeletePathAsync(content.Id.ToString(), path.FilePath);
         await indexedPathRepo.DeleteAsync(path);
+        
+        logger.LogInformation("Removed path {Path} from document {ContentId} ({Remaining} paths remaining)",
+            path.FilePath, content.Id, linkedPaths - 1);
         return Result.Success();
     }
     
