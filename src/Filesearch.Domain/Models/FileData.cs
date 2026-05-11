@@ -1,4 +1,4 @@
-﻿namespace FileSearch.Core.Models;
+﻿namespace Filesearch.Domain.Models;
 
 public record FileData
 {

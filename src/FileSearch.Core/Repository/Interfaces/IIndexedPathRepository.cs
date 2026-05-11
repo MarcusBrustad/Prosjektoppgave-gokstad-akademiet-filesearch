@@ -1,6 +1,4 @@
-﻿using FileSearch.Core.Models;
-
-namespace FileSearch.Core.Repository.Interfaces;
+﻿namespace FileSearch.Core.Repository.Interfaces;
 
 public interface IIndexedPathRepository : IBaseRepository<IndexedPath>
 {

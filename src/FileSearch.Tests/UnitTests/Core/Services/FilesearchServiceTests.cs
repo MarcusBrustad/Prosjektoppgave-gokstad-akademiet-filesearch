@@ -1,6 +1,6 @@
-using FileSearch.Core.Models;
 using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services;
+using Filesearch.Domain.Models;
 using Moq;
 
 namespace FileSearch.Tests.UnitTests.Core.Services;

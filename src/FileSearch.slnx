@@ -1,7 +1,10 @@
 <Solution>
   <Project Path="FileSearch.Api/FileSearch.Api.csproj" />
   <Project Path="FileSearch.Web/FileSearch.Web.csproj" />
+  <Project Path="Filesearch.Application/Filesearch.Application.csproj" />
   <Project Path="FileSearch.Core/FileSearch.Core.csproj" />
+  <Project Path="Filesearch.Domain/Filesearch.Domain.csproj" />
+  <Project Path="Filesearch.Infrastructure/Filesearch.Infrastructure.csproj" />
   <Project Path="FileSearch.Tests/FileSearch.Tests.csproj" />
   <Project Path="FileSearch.Worker/FileSearch.Worker.csproj" />
 </Solution>

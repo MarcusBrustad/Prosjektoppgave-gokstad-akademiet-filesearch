@@ -1,8 +1,8 @@
 using FileSearch.Core.Configuration;
 using FileSearch.Core.DTOs;
-using FileSearch.Core.Models;
 using FileSearch.Core.Services;
 using FileSearch.Core.Services.Interfaces;
+using Filesearch.Domain.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Moq;

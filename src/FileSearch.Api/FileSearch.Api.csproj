@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FileSearch.Core\FileSearch.Core.csproj" />
+    <ProjectReference Include="..\Filesearch.Infrastructure\Filesearch.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

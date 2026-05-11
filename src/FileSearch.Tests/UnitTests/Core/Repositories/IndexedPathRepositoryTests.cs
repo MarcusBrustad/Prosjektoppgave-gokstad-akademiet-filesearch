@@ -1,6 +1,6 @@
 using FileSearch.Core.Database;
-using FileSearch.Core.Models;
 using FileSearch.Core.Repository;
+using Filesearch.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace FileSearch.Tests.UnitTests.Core.Repositories;

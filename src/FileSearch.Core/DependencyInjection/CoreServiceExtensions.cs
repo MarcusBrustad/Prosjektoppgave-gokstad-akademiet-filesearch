@@ -1,7 +1,6 @@
 ﻿using Elastic.Clients.Elasticsearch;
 using FileSearch.Core.Configuration;
 using FileSearch.Core.Database;
-using FileSearch.Core.Models;
 using FileSearch.Core.Repository;
 using FileSearch.Core.Repository.Interfaces;
 using FileSearch.Core.Services;

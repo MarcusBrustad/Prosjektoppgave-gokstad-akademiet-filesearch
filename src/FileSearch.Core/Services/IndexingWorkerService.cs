@@ -1,7 +1,6 @@
 ﻿using System.Text;
 using FileSearch.Core.Configuration;
 using FileSearch.Core.Errors;
-using FileSearch.Core.Models;
 using FileSearch.Core.Services.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;

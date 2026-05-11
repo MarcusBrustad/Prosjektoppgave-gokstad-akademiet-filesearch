@@ -1,6 +1,4 @@
-﻿using FileSearch.Core.Models;
-
-namespace FileSearch.Core.Configuration;
+﻿namespace FileSearch.Core.Configuration;
 
 public class IndexingOptions
 {

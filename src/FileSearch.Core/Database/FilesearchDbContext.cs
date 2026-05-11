@@ -1,5 +1,4 @@
-﻿using FileSearch.Core.Models;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace FileSearch.Core.Database;
 

@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace FileSearch.Core.Models;
+namespace Filesearch.Domain.Models;
 
 public class FileDocument
 {

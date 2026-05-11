@@ -1,6 +1,4 @@
-﻿using FileSearch.Core.Configuration;
-
-namespace FileSearch.Core.Models;
+﻿namespace Filesearch.Domain.Models;
 
 public class IndexingOptionsEntity : IEntity
 {
@@ -27,7 +25,7 @@ public class IndexingOptionsEntity : IEntity
 			options.RootDirectory,
 			options.IncludeSubDirectories,
 			options.IndexInterval,
-			string.Join(',', options.TargetExtensions)
+			string.Join<string>(',', options.TargetExtensions)
 		);
 
 	public void Update(IndexingOptions options)
@@ -35,6 +33,6 @@ public class IndexingOptionsEntity : IEntity
 		RootDirectory = options.RootDirectory;
 		IncludeSubDirectories = options.IncludeSubDirectories;
 		IndexInterval = options.IndexInterval;
-		TargetExtensions = string.Join(',', options.TargetExtensions);
+		TargetExtensions = string.Join<string>(',', options.TargetExtensions);
 	}
 }
