@@ -6,28 +6,55 @@ namespace FileSearch.Worker;
 public class ReconciliationWorker(ILogger<ReconciliationWorker> logger,
 	IServiceScopeFactory scopeFactory) : BackgroundService
 {
+	private const int MaxBackoffMinutes = 60;
+	
 	protected override async Task ExecuteAsync(CancellationToken ct)
 	{
+		int attempts = 0;
+		
 		while (!ct.IsCancellationRequested)
 		{
-			logger.LogInformation("ReconciliationWorker running at: {time}", DateTimeOffset.Now);
-			
-			using var scope = scopeFactory.CreateScope();
-			var optionsRepo = scope.ServiceProvider.GetRequiredService<IIndexingOptionsRepository>();
-			var reconService = scope.ServiceProvider.GetRequiredService<IReconciliationWorkerService>();
-			var options = await optionsRepo.GetLatestAsync();
+			TimeSpan delayTime = TimeSpan.FromMinutes(120);
 
-			if (options is null)
+			try
 			{
-				logger.LogInformation("No options found, waiting...");
-				await Task.Delay(TimeSpan.FromMinutes(120), ct);
-				continue;
+				logger.LogInformation("ReconciliationWorker running at: {time}. (Attempt: {Attempt})", 
+					DateTimeOffset.Now, attempts + 1);
+			
+				using var scope = scopeFactory.CreateScope();
+				var optionsRepo = scope.ServiceProvider.GetRequiredService<IIndexingOptionsRepository>();
+				var reconService = scope.ServiceProvider.GetRequiredService<IReconciliationWorkerService>();
+				
+				var options = await optionsRepo.GetLatestAsync();
+
+				if (options is not null)
+				{
+					await reconService.ReconcileAsync(ct);
+
+					attempts = 0;
+
+					delayTime = TimeSpan.FromMinutes(Math.Max(120, 3 * options.IndexInterval));
+				}
+				else
+				{
+					logger.LogInformation("No options found, waiting {Delay} minutes.", delayTime.TotalMinutes);
+					attempts = 0;
+				}
+			}
+			catch (OperationCanceledException) when (ct.IsCancellationRequested)
+			{
+				break;
+			}
+			catch (Exception ex)
+			{
+				attempts++;
+				
+				delayTime = TimeSpan.FromMinutes(Math.Min(attempts * 5, MaxBackoffMinutes));
+				logger.LogError(ex, "Error in ReconciliationWorker. Retrying in {Delay}m", 
+					delayTime.TotalMinutes);
 			}
 
-			var reconciliationInterval = TimeSpan.FromMinutes(
-				Math.Max(120, 3 * options.IndexInterval));
-			await reconService.ReconcileAsync(ct);
-			await Task.Delay(reconciliationInterval, ct);
+			try { await Task.Delay(delayTime, ct); } catch { break; }
 
 		}
 	}
