@@ -18,10 +18,19 @@ public partial class DeletionWorkerService(
 
         var auditLogPath = configuration["DeletionAudit:LogPath"]
             ?? Path.Combine("logs", "deletion-audit.log");
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(auditLogPath))!);
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(auditLogPath))!);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not create audit log directory.");
+        }
 
         using var watcher = new FileSystemWatcher(options.RootDirectory);
         watcher.IncludeSubdirectories = options.IncludeSubDirectories;
+        
         foreach (var extension in options.TargetExtensions)
             watcher.Filters.Add($"*{extension}");
 
@@ -29,6 +38,7 @@ public partial class DeletionWorkerService(
         {
             if (logger.IsEnabled(LogLevel.Debug))
                 logger.LogDebug("Queuing file for deletion {FilePath}", e.FullPath);
+            
             channel.Writer.TryWrite(NormalizePath(e.FullPath, options));
         };
 
@@ -43,23 +53,37 @@ public partial class DeletionWorkerService(
                 {
                     deletedCount++;
                     LogDeletedFromIndexFilepath(logger, path);
-                    await File.AppendAllTextAsync(auditLogPath, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} | DELETED | {path}{Environment.NewLine}", ct);
+
+                    try
+                    {
+                        await File.AppendAllTextAsync(auditLogPath,
+                            $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss} | DELETED | {path}{Environment.NewLine}",
+                            ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogWarning(ex, "Failed to write to deletion audit log for {Path}", path);
+                    }
                 }
             }
         }
         finally
         {
-            logger.LogInformation("DeletionWorker stopping. Deleted {Count} files this session.", deletedCount);
+            LogDeletionworkerStoppingDeletedCountFilesThisSession(logger, deletedCount);
         }
     }
     
-    private string NormalizePath(string path, IndexingOptions options)
+    private static string NormalizePath(string path, IndexingOptions options)
     {
         if (options.TargetExtensions.Any(path.EndsWith))
             return path;
+        
         return Path.TrimEndingDirectorySeparator(path) + Path.DirectorySeparatorChar;
     }
     
-    [LoggerMessage(LogLevel.Information, "Deletion processed for: {FilePath}")]
-    static partial void LogDeletedFromIndexFilepath(ILogger<DeletionWorkerService> logger, string FilePath);
+    [LoggerMessage(LogLevel.Information, "Deletion processed for: {filePath}")]
+    static partial void LogDeletedFromIndexFilepath(ILogger<DeletionWorkerService> logger, string filePath);
+
+    [LoggerMessage(LogLevel.Information, "DeletionWorker stopping. Deleted {count} files this session.")]
+    static partial void LogDeletionworkerStoppingDeletedCountFilesThisSession(ILogger<DeletionWorkerService> logger, int count);
 }
