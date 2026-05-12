@@ -10,13 +10,17 @@ public class IndexingOptionsRepository(FilesearchDbContext context) : IIndexingO
 {
 	public async Task<IndexingOptions?> GetLatestAsync()
 	{
-		var entity = await context.IndexingOptions.FirstOrDefaultAsync();
+		var entity = await context.IndexingOptions
+			.OrderBy(x => x.Id)
+			.FirstOrDefaultAsync();
 		return entity is null ? null : IndexingOptions.FromEntity(entity);
 	}
 
 	public async Task UpsertAsync(IndexingOptions options)
 	{
-		var entity = await context.IndexingOptions.FirstOrDefaultAsync();
+		var entity = await context.IndexingOptions
+			.OrderBy(x => x.Id)
+			.FirstOrDefaultAsync();
 		
 		if (entity is null)
 			await context.IndexingOptions.AddAsync(IndexingOptionsEntity.FromOptions(options));
