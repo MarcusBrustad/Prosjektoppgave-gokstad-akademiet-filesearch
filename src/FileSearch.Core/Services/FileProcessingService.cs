@@ -26,6 +26,7 @@ public class FileProcessingService(
     
     public async Task<Result<FileProcessedDto>> ProcessIncomingFileAsync(FileData file)
     {
+        logger.LogDebug("Processing file: {FilePath}", file.FilePath);
         var context = new FileProcessingContext(file);
         try
         {
@@ -37,24 +38,37 @@ public class FileProcessingService(
                 await SetHashedContentAsync(context);
 
                 if (context.HashedContent is not null)
+                {
+                    logger.LogInformation(
+                        "Duplicate content for '{FilePath}' — same hash as HashedContent {Id}. Adding path only.",
+                        file.FilePath, context.HashedContent.Id);
                     return await ProcessOnlyPathAsync(context);
+                }
 
+                logger.LogDebug("New file — full index: {FilePath}", file.FilePath);
                 return await ProcessFullFileAsync(context);
             }
 
             if (context.IndexedPath.LastWriteTime == context.FileData.LastWriteTime)
+            {
+                logger.LogDebug("File unchanged: {FilePath}", file.FilePath);
                 return FileProcessedDto.Unchanged(file.FilePath);
+            }
 
             await SetFileContentAsync(context);
             await SetContentHashAsync(context);
             await SetHashedContentAsync(context);
 
             if (context.HashedContent?.ContentHash != context.ContentHash)
+            {
+                logger.LogDebug("Content changed — reindexing: {FilePath}", file.FilePath);
                 return await ProcessReindexAsync(context);
+            }
 
+            logger.LogDebug("Same content, updated write-time only: {FilePath}", file.FilePath);
             await UpdateLastWriteTimeAsync(context);
             return FileProcessedDto.FromIndexedPath(context.IndexedPath);
-            
+
         }
         catch (Exception ex)
         {
@@ -88,24 +102,44 @@ public class FileProcessingService(
     private async Task<Result<FileProcessedDto>> ProcessOnlyPathAsync(FileProcessingContext context)
     {
         await SetLinkedPathsAsync(context);
+        logger.LogDebug(
+            "HashedContent {Id} already has {Count} linked path(s): [{Paths}]",
+            context.HashedContent!.Id,
+            context.LinkedPaths.Count,
+            string.Join(", ", context.LinkedPaths.Select(p => Path.GetFileName(p.FilePath))));
+
         if (context.LinkedPaths.Any(t => t.FilePath == context.FileData.FilePath))
+        {
+            logger.LogInformation("Path already registered as duplicate, skipping: {FilePath}", context.FileData.FilePath);
             return AppErrors.DuplicateFile;
-        
+        }
+
         await AddFilePathToDbAsync(context);
         if (context.IndexedPath is null)
         {
-            await FileNotIndexedAsync(context.FileData.FilePath, NotIndexedPathType.File, 
+            await FileNotIndexedAsync(context.FileData.FilePath, NotIndexedPathType.File,
                 FailureReason.FileProcessingFailed);
             return AppErrors.FileProcessingFailed;
         }
 
+        logger.LogDebug(
+            "Sending AddPath to ES — document id={Id}, new path='{FilePath}'",
+            context.HashedContent!.Id, context.FileData.FilePath);
+
         await AddPathToIndexAsync(context);
         if (!context.PathAddedToIndex)
         {
+            logger.LogError(
+                "AddPath to ES failed for '{FilePath}' (HashedContent {Id}) — rolling back DB entry",
+                context.FileData.FilePath, context.HashedContent!.Id);
             await FileNotIndexedAsync(context.FileData.FilePath, NotIndexedPathType.File, FailureReason.IndexFailed);
             await RollbackPathAsync(context);
             return AppErrors.IndexFailed;
         }
+
+        logger.LogInformation(
+            "Duplicate path linked successfully: '{FilePath}' → HashedContent {Id}",
+            context.FileData.FilePath, context.HashedContent!.Id);
         return FileProcessedDto.FromIndexedPath(context.IndexedPath);
     }
     
@@ -220,10 +254,12 @@ public class FileProcessingService(
         {
             await esRepository.AddPathAsync(context.HashedContent!.Id.ToString(), context.FileData.FilePath);
             context.PathAddedToIndex = true;
+            logger.LogDebug("ES AddPath succeeded for '{FilePath}'", context.FileData.FilePath);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error adding path {FilePath} to index", context.FileData.FilePath);
+            logger.LogError(ex, "ES AddPath failed for '{FilePath}' on document {Id}",
+                context.FileData.FilePath, context.HashedContent!.Id);
         }
     }
     

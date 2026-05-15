@@ -105,21 +105,34 @@ public class ElasticsearchFileRepository(ElasticsearchClient es) : IElasticsearc
 
     public async Task AddPathAsync(string id, string newPath)
     {
-        var response = await es.UpdateByQueryAsync<FileDocument>(u => u
-            .Query(q => q
-                    .Ids(i => i.Values(new Ids(id))
-                    )
-            )
-            .Script(s => s
-                .Source(
-                    "if (!ctx._source.paths.contains(params.newPath)) {ctx._source.paths.add(params.newPath) }")
-                .Params(p => p.Add("newPath", newPath))
-            )
-            .Refresh()
-        );
+        const int maxAttempts = 3;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            var response = await es.UpdateByQueryAsync<FileDocument>(u => u
+                .Query(q => q
+                        .Ids(i => i.Values(new Ids(id)))
+                )
+                .Script(s => s
+                    .Source(
+                        "if (!ctx._source.paths.contains(params.newPath)) {ctx._source.paths.add(params.newPath) }")
+                    .Params(p => p.Add("newPath", newPath))
+                )
+                .Refresh()
+            );
 
-        if (!response.IsValidResponse)
-            throw new InvalidOperationException($"Update failed: {response.DebugInformation}");
+            if (!response.IsValidResponse)
+                throw new InvalidOperationException($"Update failed: {response.DebugInformation}");
+
+            if (response.Updated > 0)
+                return;
+
+            if (attempt < maxAttempts)
+                await Task.Delay(attempt * 200);
+        }
+
+        throw new InvalidOperationException(
+            $"AddPath: ES-dokument med id='{id}' ikke funnet etter {maxAttempts} forsøk. " +
+            $"Dokumentet er enten ikke indeksert ennå eller har feil id.");
     }
 
     public async Task DeletePathAsync(string id, string path)
